@@ -1,0 +1,17 @@
+{
+  "status": "approved",
+  "source": "01_EDA_set1.ipynb",
+  "bearing_onsets": {
+    "b3": 1825,
+    "b4": 1452
+  },
+  "split": {
+    "train_end_idx": 1310,
+    "grey_start_idx": 1311,
+    "grey_end_idx": 1354,
+    "val_start_idx": 1355,
+    "val_end_idx": 1398,
+    "test_start_idx": 1399,
+    "test_end_idx": 2155
+  }
+}

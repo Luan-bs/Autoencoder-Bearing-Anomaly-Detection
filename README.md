@@ -135,6 +135,10 @@ uv sync
 
 ## Protocolo Experimental
 
+### Frente A — Set 1 (B3 pista interna e B4 corpos rolantes)
+
+O fluxo exploratório do `1st_test` usa, nesta ordem, [`01_EDA_set1.ipynb`](notebooks/01_EDA_set1.ipynb), [`02_preprocess_set1.ipynb`](notebooks/02_preprocess_set1.ipynb), [`03_modeling_set1.ipynb`](notebooks/03_modeling_set1.ipynb) e [`04_set1_evaluation.ipynb`](notebooks/04_set1_evaluation.ipynb). Os 2.156 snapshots ASCII ficam em `data/interim/1st_test/`. O EDA analisa os oito canais, grava as features em `data/processed/1st_test_eda_features.csv` e registra os candidatos de início em `data/processed/1st_test_split_proposal.json`. O split aprovado está congelado em `configs/labeling.yaml`; execute o pré-processamento e o treino somente com esse protocolo. Figuras e scores desta análise ficam em `reports/set1/` e `notebooks/models/set1_autoencoder/`.
+
 - **Split estritamente temporal** (definido em [`configs/labeling.yaml`](configs/labeling.yaml)):
   - `Treino (0..400)` → `Zona Cinza excluída (401..450)` → `Validação (451..530)` → `Teste/Degradação (531..981)` → `Desligamento excluído (982..983)`.
 - **Normalização sem vazamento:** `StandardScaler` ajustado (`fit`) exclusivamente no treino e salvo em cada run (`scaler.pkl`).

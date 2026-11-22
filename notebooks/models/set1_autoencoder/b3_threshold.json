@@ -1,0 +1,7 @@
+{
+  "bearing": "b3",
+  "threshold": 0.5937799215316772,
+  "method": "validation_99_percentile",
+  "epochs": 60,
+  "seed": 42
+}

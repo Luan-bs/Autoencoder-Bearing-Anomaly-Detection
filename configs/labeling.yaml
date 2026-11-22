@@ -45,15 +45,16 @@ sets:
     frozen: true
 
   "1st_test":                  # Failure: B3 inner race, B4 rolling element  |  2156 files
-    train_end_idx: null
-    grey_start_idx: null
-    grey_end_idx: null
-    val_start_idx: null
-    val_end_idx: null
-    test_start_idx: null
-    note: "not yet extracted or explored"
-    approved_by: null
-    frozen: false
+    train_end_idx: 1310
+    grey_start_idx: 1311
+    grey_end_idx: 1354
+    val_start_idx: 1355
+    val_end_idx: 1398
+    test_start_idx: 1399
+    test_end_idx: 2155
+    note: "Set 1 EDA: B4 kurtosis change after acquisition gap near 1435, sustained gap-aware candidate 1452; B3 sustained kurtosis candidate 1825. Test starts before both. 24 gaps require gap-aware alarm timing."
+    approved_by: "Owner (2026-11-22)"
+    frozen: true
 
   "3rd_test":                  # Failure: B3 outer race  |  4448 files
     train_end_idx: null

@@ -1,782 +1,1118 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NASA IMS Bearings — Guia Interativo de PHM, Engenharia de Sinais e Autoencoders</title>
-  <meta name="description" content="Plataforma interativa de ensino sobre Detecção Não-Supervisionada de Falhas em Rolamentos usando o dataset NASA IMS, Processamento de Sinais (FFT, Curtose, RMS) e Redes Neurais Autoencoders." />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <title>NASA IMS Bearings — Apresentação Interativa KDD · Autoencoder Baseline</title>
+  <meta name="description" content="Apresentação interativa em 18 slides no fluxo KDD explicando passo a passo como um MLP Autoencoder detecta falhas em rolamentos industriais (NASA IMS Set 2)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
-  <div class="progress-bar-top" id="scrollProgress"></div>
+<div class="deck-shell">
 
-  <!-- Top Navigation -->
-  <header class="navbar">
-    <div class="nav-container">
-      <a href="#top" class="brand">
-        <span class="brand-badge">NASA IMS · PHM</span>
-        <span>Autoencoder Bearing Lab</span>
-      </a>
-      <nav>
-        <ul class="nav-links" id="navLinks">
-          <li><a href="#data" class="active"><span class="nav-num">01</span> Data & Cinemática</a></li>
-          <li><a href="#features"><span class="nav-num">02</span> Feature Engine</a></li>
-          <li><a href="#phm"><span class="nav-num">03</span> PHM & Protocolo</a></li>
-          <li><a href="#autoencoders"><span class="nav-num">04</span> AI Autoencoders</a></li>
-        </ul>
-      </nav>
-      <div class="nav-actions">
-        <button class="btn-outline" id="btnGlossary" type="button" title="Abrir Glossário Técnico Completo">
-          📖 Glossário
-        </button>
-        <button class="btn-outline" id="btnTheme" type="button" title="Alternar entre Modo Escuro e Modo Claro">
-          ☀️ Modo Claro
-        </button>
-      </div>
-    </div>
+  <!-- TOP FIXED KDD SEQUENCE RAIL -->
+  <header class="kdd-rail" role="banner">
+    <a href="#slide-1" class="rail-brand" id="railHome" title="Voltar ao Slide 1">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><line x1="12" y1="3" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="3" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="21" y2="12"/>
+      </svg>
+      <span>NASA IMS · BIOPARK</span>
+    </a>
+    <button type="button" class="rail-stage active" data-jump="1" data-stage="abertura">ABERTURA</button>
+    <button type="button" class="rail-stage" data-jump="3" data-stage="selecao">1. SELEÇÃO</button>
+    <button type="button" class="rail-stage" data-jump="6" data-stage="preproc">2. PRÉ-PROC.</button>
+    <button type="button" class="rail-stage" data-jump="8" data-stage="transf">3. TRANSF.</button>
+    <button type="button" class="rail-stage" data-jump="11" data-stage="mineracao">4. AUTOENCODER</button>
+    <button type="button" class="rail-stage" data-jump="14" data-stage="avaliacao">5. AVALIAÇÃO</button>
+    <div class="rail-counter" id="railCounter" aria-live="polite">01 / 18</div>
   </header>
 
-  <!-- Hero Section -->
-  <section class="hero" id="top">
-    <div class="hero-grid">
-      <div>
-        <div class="eyebrow">🔬 Guia Técnico Interativo · Pesquisa Reprodutível</div>
-        <h1>Detecção Não-Supervisionada de Falhas em Rolamentos com <span>Autoencoders</span></h1>
-        <p class="hero-lead">
-          Na indústria real, falhas catastróficas são raras e quase nunca existem milhares de exemplos rotulados de quebra para treinar classificadores supervisionados. Este projeto resolve esse desafio ensinando redes neurais <strong>exclusivamente como um rolamento saudável se comporta</strong> — detectando a degradação incipiente com <strong>74,8 horas de antecedência</strong> através da elevação do erro de reconstrução.
-        </p>
-        <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
-          <a href="#data" class="btn-outline" style="background:var(--accent-cyan); color:#090d16; border-color:var(--accent-cyan); font-weight:700;">
-            Explorar Simuladores Interativos ↓
-          </a>
-          <a href="#autoencoders" class="btn-outline">
-            Ver Comparativo MLP vs LSTM vs PCA →
-          </a>
+  <!-- SLIDE VIEWPORT -->
+  <main class="slide-viewport" id="slideViewport">
+
+    <!-- =================================================================== -->
+    <!-- SLIDE 1: CAPA & GANCHO                                              -->
+    <!-- =================================================================== -->
+    <section class="slide active" data-slide="1" data-stage="abertura" data-title="Como detectar uma falha que a IA nunca viu?">
+      <div class="col-theory">
+        <div>
+          <h1 class="slide-heading">Como detectar uma falha que a IA nunca viu?</h1>
+          <p class="slide-lead">
+            Na indústria, rolamentos passam 99% da vida saudáveis. Quebrar máquinas caras só para montar um banco de dados rotulado de falhas é inviável. Em <strong>Aprendizado Não Supervisionado</strong>, invertemos a lógica: ensinamos a rede neural <strong>apenas como o saudável funciona</strong> — qualquer desvio vira alerta.
+          </p>
+          <table class="spec-table">
+            <thead>
+              <tr><th>Abordagem</th><th>O que entra no treino</th><th>Na prática industrial</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Supervisionado</td>
+                <td>Exemplos saudáveis + milhares de falhas rotuladas</td>
+                <td><span class="tag tag-vermilion">Raro / muito caro</span></td>
+              </tr>
+              <tr class="row-highlight">
+                <td>Autoencoder (Nosso foco)</td>
+                <td>Apenas 401 arquivos saudáveis do início da vida</td>
+                <td><span class="tag tag-teal">74,83h de aviso prévio</span></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        <div class="hero-kpis">
-          <div class="kpi-card">
-            <div class="kpi-value">984</div>
-            <div class="kpi-label">Snapshots Reais (163,8h até a falha no Set 2)</div>
+        <div class="glossary-bar" data-glossary-group>
+          <div class="glossary-chips">
+            <button type="button" class="g-chip active" data-term="PHM" data-def="Prognostics and Health Management — área da engenharia que monitora a 'saúde' de máquinas e estima quanto tempo falta para quebrarem."><strong>PHM</strong> Monitoramento de saúde</button>
+            <button type="button" class="g-chip" data-term="Run-to-Failure" data-def="Ensaio em que o equipamento roda sem manutenção até quebrar naturalmente, registrando toda a vida útil do início ao colapso."><strong>Run-to-Failure</strong> Ensaio até a quebra</button>
+            <button type="button" class="g-chip" data-term="Autoencoder" data-def="Rede neural treinada para comprimir e reconstruir o dado saudável; quando chega uma falha desconhecida, ela erra a reconstrução e dispara o alerta."><strong>Autoencoder</strong> Detector por reconstrução</button>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-value">20 kHz</div>
-            <div class="kpi-label">Taxa de Amostragem (20.480 pts/arquivo)</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-value">74,83 h</div>
-            <div class="kpi-label">Antecedência (RUL) no 1º Alarme do Autoencoder</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-value">1,0000</div>
-            <div class="kpi-label">ROC-AUC (Validação vs Degradação em Conv1D/LSTM)</div>
-          </div>
+          <div class="glossary-def"><strong>PHM:</strong> Prognostics and Health Management — área da engenharia que monitora a "saúde" de máquinas e estima quanto tempo falta para quebrarem.</div>
         </div>
       </div>
 
-      <!-- Mini Interactive Architecture Overview Card -->
-      <div class="info-card">
-        <h3>⚙️ O Pipeline em 4 Estágios</h3>
-        <p style="font-size:0.86rem;">
-          Ao contrário de abordagens caixa-preta que jogam o sinal bruto sem critério na rede, este estudo combina <strong>física de máquinas rotativas</strong> com <strong>aprendizado profundo não-supervisionado</strong>:
-        </p>
-        <div style="display:flex; flex-direction:column; gap:0.65rem; margin-top:0.8rem;">
-          <div class="readout-item" style="border-left:3px solid var(--accent-cyan);">
-            <div class="r-label">1. Aquisição Física (NASA IMS Set 2)</div>
-            <div style="font-size:0.85rem; color:var(--text-primary);">4 rolamentos Rexnord ZA-2115 a 2.000 RPM sob 6.000 lbs. Falha natural na pista externa do Rolamento 1 (<code style="color:var(--accent-cyan);">BPFO ≈ 236,4 Hz</code>).</div>
+      <div class="col-visual">
+        <div class="lab-plate">
+          <div class="plate-header">
+            <h2 class="plate-title">Resultado real do Autoencoder</h2>
+            <span class="tag tag-vermilion">1º ALARME: IDX 532 · 74,83h RUL</span>
           </div>
-          <div class="readout-item" style="border-left:3px solid var(--accent-amber);">
-            <div class="r-label">2. Feature Engine (20.480 pts → 11 Features)</div>
-            <div style="font-size:0.85rem; color:var(--text-primary);">Extração de 5 métricas no tempo (RMS, Curtose, Peak, P2P, Crest Factor) + 6 bandas espectrais via FFT.</div>
-          </div>
-          <div class="readout-item" style="border-left:3px solid var(--accent-green);">
-            <div class="r-label">3. Protocolo PHM Estritamente Temporal</div>
-            <div style="font-size:0.85rem; color:var(--text-primary);">Treino saudável (<code>0..400</code>) + padronização Z-Score (<code>StandardScaler</code>) sem vazamento de dados futuros.</div>
-          </div>
-          <div class="readout-item" style="border-left:3px solid var(--accent-purple);">
-            <div class="r-label">4. Compressão Não-Linear em Autoencoders</div>
-            <div style="font-size:0.85rem; color:var(--text-primary);">Gargalo latente (<code>11 → 4 → 11</code>) com explicabilidade exata feature a feature no instante do alarme.</div>
+          <div class="chart-mount" id="chartSlide1"></div>
+          <div class="plate-caption">
+            <span>DATASET: NASA IMS SET 2 (982 SNAPSHOTS ATIVOS · 163,8 HORAS)</span>
+            <span>MLP AUTOENCODER 11 → 4 → 11</span>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ===================================================================== -->
-  <!-- CHAPTER 1: DATA & BEARING KINEMATICS                                  -->
-  <!-- ===================================================================== -->
-  <section class="chapter" id="data">
-    <div class="chapter-header">
-      <span class="chapter-tag">Capítulo 01 · Data & Física Mecânica</span>
-      <h2 class="chapter-title">De Onde Vêm os Dados: A Bancada NASA IMS e a Cinemática da Falha</h2>
-      <p class="chapter-desc">
-        Antes de qualquer equação de Inteligência Artificial, é fundamental compreender o sistema físico que gera os sinais de vibração. O dataset <strong>NASA IMS Bearings</strong> foi coletado pelo <em>Center for Intelligent Maintenance Systems</em> (University of Cincinnati) em ensaios reais de vida completa até a quebra (<em>Run-to-Failure</em>).
-      </p>
-    </div>
-
-    <div class="lab-grid">
-      <div class="theory-panel">
-        <div class="info-card">
-          <h3>🔩 A Bancada Experimental e os 3 Testes</h3>
-          <p>
-            Quatro rolamentos de rolos de dupla fileira <strong>Rexnord ZA-2115</strong> são montados em um único eixo acionado por um motor elétrico a <strong>2.000 RPM constantes</strong>, submetidos a uma carga radial pesada de <strong>6.000 lbs (2.721 kg)</strong>. Acelerômetros de quartzo de alta sensibilidade (PCB 353B33) registram snapshots de <strong>20.480 pontos</strong> a <strong>20.000 Hz</strong> (duração de $\approx 1,024\text{ s}$) a cada 10 minutos.
+    <!-- =================================================================== -->
+    <!-- SLIDE 2: MAPA DA JORNADA KDD                                        -->
+    <!-- =================================================================== -->
+    <section class="slide full-plate" data-slide="2" data-stage="abertura" data-title="Nossa Jornada pelo Processo KDD">
+      <div class="full-plate-inner">
+        <div>
+          <h1 class="slide-heading">Nossa jornada pelo processo KDD (do sensor bruto ao alarme)</h1>
+          <p class="slide-lead">
+            Para que toda a turma entenda o <strong>porquê</strong> de cada decisão — sem código e sem caixa-preta — vamos seguir exatamente as 5 etapas do <strong>KDD</strong> (<em>Knowledge Discovery in Databases</em>). Clique em qualquer etapa abaixo para saltar diretamente para ela ou avance com <span class="mono">→</span>.
           </p>
-          <div class="img-showcase">
-            <figure class="img-card">
-              <img src="assets/IMS_testsetup.webp" alt="Bancada de Testes NASA IMS" loading="lazy" />
-              <figcaption>Bancada NASA IMS: Motor, eixo, 4 rolamentos e acelerômetros.</figcaption>
-            </figure>
-            <figure class="img-card">
-              <img src="assets/bearing.webp" alt="Anatomia interna de um rolamento" loading="lazy" />
-              <figcaption>Anatomia: Pista externa (fixa), pista interna (gira), rolos e gaiola.</figcaption>
-            </figure>
-          </div>
-          <div class="data-table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Conjunto</th>
-                  <th>Arquivos</th>
-                  <th>Canais</th>
-                  <th>Falha Real ao Final do Ensaio</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>1st_test</code></td>
-                  <td>2.156</td>
-                  <td>8 (X+Y)</td>
-                  <td>B3 (Pista Interna) e B4 (Elemento Rolante)</td>
-                </tr>
-                <tr class="highlight-row">
-                  <td><strong><code>2nd_test</code> (Foco)</strong></td>
-                  <td><strong>984</strong></td>
-                  <td><strong>4 (1/rol.)</strong></td>
-                  <td><strong>Rolamento 1 — Pista Externa (<span class="badge badge-cyan">BPFO</span>)</strong></td>
-                </tr>
-                <tr>
-                  <td><code>3rd_test</code></td>
-                  <td>4.448</td>
-                  <td>4 (1/rol.)</td>
-                  <td>Rolamento 3 — Pista Externa</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
 
-        <div class="info-card">
-          <h3>📐 Como nasce a Frequência de Falha BPFO ($236,4\text{ Hz}$)?</h3>
-          <p>
-            Uma dúvida clássica de quem inicia na área é: <em>"Se a pista externa fica presa na carcaça e não gira ($0\text{ RPM}$), como a falha na pista externa tem uma frequência em Hertz?"</em>
-          </p>
-          <p>
-            A unidade $\text{Hz}$ (eventos por segundo) mede a <strong>taxa de repetição dos impactos mecânicos</strong>: cada vez que um dos $N_b = 16$ rolos passa por cima da trinca na pista externa, ocorre um micro-choque metálico. Para o rolamento Rexnord ZA-2115 ($N_b = 16$, diâmetro do rolo $d = 8,41\text{ mm}$, diâmetro primitivo $D = 71,50\text{ mm}$, ângulo $\theta = 0^\circ$):
-          </p>
-          <div class="formula-box" id="mathBpfo">
-            $$f_r = \frac{\text{RPM}}{60} = \frac{2000}{60} \approx 33,33\text{ Hz}$$
-            $$\text{BPFO} = \frac{N_b}{2} \cdot f_r \cdot \left(1 - \frac{d}{D}\cos\theta\right) = 8 \cdot 33,33 \cdot (1 - 0,1135) \approx 236,4\text{ Hz}$$
-          </div>
-          <div class="callout callout-ok">
-            <strong>💡 Teste no Simulador ao lado:</strong> Aumente a severidade da trinca na pista externa e veja como cada passagem de esfera sobre o defeito dispara um pulso de impacto a exatos $236,4\text{ Hz}$ (cerca de 1 impacto a cada $4,23\text{ ms}$) no acelerômetro!
-          </div>
-        </div>
-      </div>
-
-      <!-- SIMULATOR 1: Interactive Bearing Kinematics & Impact Oscilloscope -->
-      <div class="sim-box">
-        <div class="sim-header">
-          <div class="sim-title">
-            <span class="status-dot" id="bearingStatusDot"></span>
-            Simulador 01 · Cinemática do Rolamento ZA-2115 & Acelerômetro
-          </div>
-          <span class="badge badge-cyan" id="bearingModeBadge">Pista Externa (BPFO)</span>
-        </div>
-
-        <div class="canvas-wrap">
-          <canvas id="bearingCanvas" width="680" height="390"></canvas>
-        </div>
-
-        <div class="readout-strip">
-          <div class="readout-item">
-            <div class="r-label">Rotação ($f_r$)</div>
-            <div class="r-val" id="readFr">33.33 Hz</div>
-          </div>
-          <div class="readout-item">
-            <div class="r-label">BPFO (Externa)</div>
-            <div class="r-val" id="readBpfo" style="color:var(--accent-cyan);">236.4 Hz</div>
-          </div>
-          <div class="readout-item">
-            <div class="r-label">BPFI (Interna)</div>
-            <div class="r-val" id="readBpfi">296.9 Hz</div>
-          </div>
-          <div class="readout-item">
-            <div class="r-label">2×BSF (Rolo)</div>
-            <div class="r-val" id="readBsf">278.4 Hz</div>
-          </div>
-          <div class="readout-item">
-            <div class="r-label">Intervalo Choque</div>
-            <div class="r-val" id="readShockDt">4.23 ms</div>
-          </div>
-        </div>
-
-        <div class="controls-grid">
-          <div class="control-group">
-            <div class="control-label">
-              <span>Velocidade do Eixo (RPM)</span>
-              <span class="control-val" id="valRpm">2000 RPM</span>
+          <div class="kdd-flow-grid">
+            <div class="kdd-node" data-jump="3" tabindex="0" role="button">
+              <div>
+                <h2>1. Seleção</h2>
+                <p>Entender a bancada da NASA, o que é vibração em <span class="mono">g</span>, a batida da trinca (<span class="mono">BPFO</span>) e abrir o arquivo bruto real.</p>
+              </div>
+              <div class="kdd-node-metric">Slides 3–5 · 984 arq × 20.480 pts</div>
             </div>
-            <input type="range" id="sliderRpm" min="600" max="3000" step="50" value="2000" />
-          </div>
-
-          <div class="control-group">
-            <div class="control-label">
-              <span>Severidade da Trinca / Defeito</span>
-              <span class="control-val" id="valCrack">45% (Incipiente)</span>
+            <div class="kdd-node" data-jump="6" tabindex="0" role="button">
+              <div>
+                <h2>2. Pré-processamento</h2>
+                <p>Remover os 2 arquivos finais com motor desligado e congelar a divisão estritamente temporal sem vazamento.</p>
+              </div>
+              <div class="kdd-node-metric">Slides 6–7 · 982 ativos · 0 Leakage</div>
             </div>
-            <input type="range" id="sliderCrack" min="0" max="100" step="5" value="45" />
-          </div>
-
-          <div class="control-group">
-            <div class="control-label">
-              <span>Câmera Lenta Visual (Slow-Mo)</span>
-              <span class="control-val" id="valSlowMo">120× mais lento</span>
+            <div class="kdd-node" data-jump="8" tabindex="0" role="button">
+              <div>
+                <h2>3. Transformação</h2>
+                <p>Resumir cada segundo em 11 sinais físicos (Tempo + FFT) e padronizar cada sensor via Z-Score.</p>
+              </div>
+              <div class="kdd-node-metric">Slides 8–10 · 20.480 → 11 features</div>
             </div>
-            <input type="range" id="sliderSlowMo" min="30" max="240" step="10" value="120" />
+            <div class="kdd-node" data-jump="11" tabindex="0" role="button">
+              <div>
+                <h2>4. Mineração (IA)</h2>
+                <p>Abrir 1 neurônio por dentro, entender o gargalo de 4 números do Autoencoder e como nasce o erro MSE.</p>
+              </div>
+              <div class="kdd-node-metric">Slides 11–13 · MLP 11→4→11</div>
+            </div>
+            <div class="kdd-node" data-jump="14" tabindex="0" role="button">
+              <div>
+                <h2>5. Interpretação</h2>
+                <p>Comparar Original vs. Reconstruído, analisar RUL + <em>Healing</em>, explicar o alarme e comparar baselines.</p>
+              </div>
+              <div class="kdd-node-metric">Slides 14–18 · RUL 74,83h</div>
+            </div>
           </div>
         </div>
 
-        <div class="preset-pills" id="faultModePills">
-          <button type="button" class="pill-btn" data-fault="healthy">🟢 Rolamento Saudável (0% Trinca)</button>
-          <button type="button" class="pill-btn active" data-fault="bpfo">🔴 Defeito Pista Externa (BPFO · Set 2)</button>
-          <button type="button" class="pill-btn" data-fault="bpfi">🟠 Defeito Pista Interna (BPFI · Set 1)</button>
-          <button type="button" class="pill-btn" data-fault="bsf">🟣 Defeito no Elemento Rolante (2×BSF)</button>
+        <div class="glossary-bar" data-glossary-group>
+          <div class="glossary-chips">
+            <button type="button" class="g-chip active" data-term="KDD" data-def="Knowledge Discovery in Databases — metodologia clássica em 5 fases para transformar dados brutos em conhecimento útil e auditável."><strong>KDD</strong> Descoberta de Conhecimento</button>
+            <button type="button" class="g-chip" data-term="Baseline" data-def="Modelo de referência simples, claro e bem calibrado que serve de régua para provar se arquiteturas mais complexas realmente valem a pena."><strong>Baseline</strong> Modelo de referência</button>
+          </div>
+          <div class="glossary-def"><strong>KDD:</strong> Knowledge Discovery in Databases — metodologia clássica em 5 fases para transformar dados brutos em conhecimento útil e auditável.</div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ===================================================================== -->
-  <!-- CHAPTER 2: FEATURE ENGINE                                             -->
-  <!-- ===================================================================== -->
-  <section class="chapter" id="features">
-    <div class="chapter-header">
-      <span class="chapter-tag">Capítulo 02 · Feature Engine & Processamento de Sinais</span>
-      <h2 class="chapter-title">Transformando 20.480 Pontos de Vibração em 11 Features Físicas</h2>
-      <p class="chapter-desc">
-        Alimentar um autoencoder diretamente com 20.480 pontos brutos por segundo faz a rede tentar reconstruir fase aleatória e ruído de fundo. Em vez disso, nosso <strong>Feature Engine</strong> extrai <strong>11 indicadores estatísticos e espectrais</strong> por canal que capturam a assinatura energética e impulsiva do rolamento, seguidos por padronização <strong>Z-Score (<code>StandardScaler</code>)</strong>.
-      </p>
-    </div>
-
-    <div class="lab-grid">
-      <div class="theory-panel">
-        <div class="info-card">
-          <h3>📊 As 5 Features do Domínio do Tempo + 6 Bandas FFT</h3>
-          <p>
-            Cada métrica enxerga um aspecto físico complementar da deterioração mecânica:
+    <!-- =================================================================== -->
+    <!-- SLIDE 3: KDD 1 — A BANCADA NASA IMS                                 -->
+    <!-- =================================================================== -->
+    <section class="slide" data-slide="3" data-stage="selecao" data-title="De Onde Vêm os Dados? A Bancada NASA IMS">
+      <div class="col-theory">
+        <div>
+          <h1 class="slide-heading">De onde vêm os dados? A bancada NASA IMS (Set 2)</h1>
+          <p class="slide-lead">
+            O experimento da NASA (University of Cincinnati) montou <strong>4 rolamentos idênticos</strong> (Rexnord ZA-2115) em um mesmo eixo girando sem parar por <strong>6,8 dias seguidos</strong> até a peça quebrar naturalmente sob quase <strong>3 toneladas de carga</strong>.
           </p>
-          <div class="formula-box">
-            $$\text{RMS} = \sqrt{\frac{1}{N}\sum_{i=1}^N x_i^2} \quad \Big| \quad \text{Kurtosis} = \frac{\frac{1}{N}\sum (x_i - \bar{x})^4}{\left(\frac{1}{N}\sum (x_i - \bar{x})^2\right)^2} \quad \Big| \quad \text{CF} = \frac{\text{Peak}}{\text{RMS}}$$
+          <div class="kpi-row">
+            <div class="kpi-cell"><div class="k-num">2.000</div><div class="k-lbl">RPM constantes</div></div>
+            <div class="kpi-cell"><div class="k-num">2.721 kg</div><div class="k-lbl">Carga radial (6.000 lbs)</div></div>
+            <div class="kpi-cell"><div class="k-num">984</div><div class="k-lbl">Snapshots (1 a cada 10 min)</div></div>
+            <div class="kpi-cell"><div class="k-num">20 kHz</div><div class="k-lbl">20.480 medições / seg</div></div>
           </div>
-          <ul style="padding-left:1.2rem; color:var(--text-secondary); font-size:0.9rem; display:flex; flex-direction:column; gap:0.45rem;">
-            <li><strong>Curtose (Kurtosis) & Crest Factor:</strong> Sensíveis ao <em>início da falha</em>. Microtrincas geram choques isolados que criam "caudas pesadas" na distribuição (elevando a curtose acima do baseline empírico $\approx 3,43$) muito antes de a energia global subir.</li>
-            <li><strong>RMS, Peak e Peak-to-Peak (P2P):</strong> Medem a severidade energética global, disparando com força quando a trinca se espalha (<em>spalling</em>).</li>
-            <li><strong>6 Bandas de Energia FFT ($\Delta f \approx 0,977\text{ Hz}$):</strong> Integram $\sum |X(f_k)|^2$ nas faixas <code>low</code> ($0\text{–}500\text{ Hz}$), <code>mid</code> ($500\text{–}2000\text{ Hz}$), <code>high</code> ($2000\text{–}5000\text{ Hz}$, ressonância estrutural do mancal) e nas janelas de $\pm 8,5\%$ em torno de <code>bpfo</code> ($216\text{–}256\text{ Hz}$), <code>bpfi</code> ($272\text{–}322\text{ Hz}$) e <code>bsf2x</code> ($255\text{–}302\text{ Hz}$).</li>
+          <ul class="bullet-list">
+            <li><span class="bullet-mark vermilion"></span><span><strong>Rolamento 1 (b1 — Foco):</strong> sofreu desgaste severo na <strong>pista externa</strong> ao final das 163,8 horas.</span></li>
+            <li><span class="bullet-mark teal"></span><span><strong>Rolamentos 2, 3 e 4 (b2, b3, b4):</strong> operaram no mesmo eixo e permaneceram íntegros (controles negativos).</span></li>
+            <li><span class="bullet-mark"></span><span><strong>Integridade da coleta:</strong> 0 lacunas de tempo no Set 2 (coleta contínua de 12/02 a 19/02/2004).</span></li>
+          </ul>
+        </div>
+        <div class="glossary-bar" data-glossary-group>
+          <div class="glossary-chips">
+            <button type="button" class="g-chip active" data-term="RPM e Hz" data-def="RPM = voltas do eixo por minuto (2.000). Dividindo por 60 temos Hertz (Hz) = voltas por segundo (2.000 ÷ 60 ≈ 33,33 voltas/s)."><strong>RPM / Hz</strong> Velocidade de giro</button>
+            <button type="button" class="g-chip" data-term="Snapshot" data-def="Uma 'foto' curta de 1,024 segundo de vibração gravada pelo sensor (20.480 números seguidos), capturada a cada 10 minutos."><strong>Snapshot</strong> Captura de 1 segundo</button>
+          </div>
+          <div class="glossary-def"><strong>RPM / Hz:</strong> RPM = voltas do eixo por minuto (2.000). Dividindo por 60 temos Hertz (Hz) = voltas por segundo (2.000 ÷ 60 ≈ 33,33 voltas/s).</div>
+        </div>
+      </div>
+
+      <div class="col-visual">
+        <div class="lab-plate">
+          <div class="plate-header">
+            <h2 class="plate-title">Bancada Experimental NASA IMS (4 Rolamentos + Sensores)</h2>
+            <span class="tag tag-ink">FONTE: NASA AMES / IMS</span>
+          </div>
+          <div class="photo-stage">
+            <img src="assets/IMS_testsetup.webp" alt="Diagrama da bancada experimental da NASA IMS mostrando motor, eixo, 4 rolamentos e acelerômetros" />
+          </div>
+          <div class="plate-caption">
+            <span>MOTOR ELÉTRICO + EIXO CENTRAL + 4 MANCAIS REXNORD ZA-2115</span>
+            <span>DURAÇÃO: 163,8 HORAS CONTÍNUAS</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SLIDE 4: KDD 1 — VIBRAÇÃO, ACELERAÇÃO (g) & BPFO                    -->
+    <!-- =================================================================== -->
+    <section class="slide" data-slide="4" data-stage="selecao" data-title="O Que o Sensor Mede? Vibração, Aceleração (g) e BPFO">
+      <div class="col-theory">
+        <div>
+          <h1 class="slide-heading">O que o sensor mede? Vibração, aceleração (g) e BPFO</h1>
+          <ul class="bullet-list">
+            <li><span class="bullet-mark"></span><span><strong>O que é Vibração?</strong> É o movimento rápido de "vai e vem" (tremor) da peça girando. Suave quando saudável; cheio de trancos secos quando surge uma trinca.</span></li>
+            <li><span class="bullet-mark teal"></span><span><strong>Por que medimos em Aceleração (<span class="mono">g</span>)?</strong> O <strong>acelerômetro</strong> preso na carcaça (igual ao do celular!) mede a <strong>força do tranco</strong> em múltiplos da gravidade (<span class="mono">1g ≈ 9,8 m/s²</span>). Valores <strong>positivos (+) e negativos (−)</strong> indicam o sensor indo para cima e para baixo em torno do zero (<span class="mono">~0,07g</span> saudável vs. picos de <span class="mono">3,7g</span> na quebra).</span></li>
+            <li><span class="bullet-mark vermilion"></span><span><strong>Como surge a frequência <span class="mono">BPFO = 236,4 Hz</span>?</strong> A pista externa fica parada (<span class="mono">0 RPM</span>), mas cada um dos <strong>16 rolos</strong> bate na trinca ao passar por cima dela — a 2.000 RPM, isso gera exatas <strong>236,4 batidas por segundo</strong>!</span></li>
+          </ul>
+          <div class="formula-interactive" data-formula="bpfo">
+            <div class="formula-hint">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              CLIQUE NOS TERMOS DA FÓRMULA PARA TRADUZIR
+            </div>
+            <div class="formula-eq">
+              <span>BPFO</span><span class="f-op">=</span>
+              <button type="button" class="f-term active" data-info="Metade dos 16 rolos (16 ÷ 2 = 8): fator geométrico de quantos elementos rolantes passam pelo mesmo ponto fixo a cada volta do eixo.">N_b / 2</button>
+              <span class="f-op">·</span>
+              <button type="button" class="f-term t-teal" data-info="Frequência de rotação do eixo: 2.000 RPM ÷ 60 = 33,33 voltas completas por segundo.">f_r</button>
+              <span class="f-op">·</span>
+              <button type="button" class="f-term t-vermilion" data-info="Fator de geometria da peça (diâmetro do rolo d=8,41 mm dividido pelo diâmetro médio D=71,50 mm → 1 − 0,1135 = 0,8865). Resultado final: 236,4 impactos/segundo!">(1 − d/D)</button>
+              <span class="f-op">≈ 236,4 Hz</span>
+            </div>
+            <div class="formula-readout"><strong>N_b / 2:</strong> Metade dos 16 rolos (16 ÷ 2 = 8): fator geométrico de quantos elementos rolantes passam pelo mesmo ponto fixo a cada volta do eixo.</div>
+          </div>
+        </div>
+
+        <div class="glossary-bar" data-glossary-group>
+          <div class="glossary-chips">
+            <button type="button" class="g-chip active" data-term="Aceleração (g)" data-def="Unidade de medida da força dos 'trancos' vibratórios registrada pelo acelerômetro (1 g equivale à aceleração da gravidade terrestre)."><strong>Aceleração (g)</strong> Medida do tranco</button>
+            <button type="button" class="g-chip" data-term="BPFO" data-def="Ball Pass Frequency Outer Race: quantas vezes por segundo uma esfera/rolo bate em um defeito localizado na pista externa fixa (236,4 Hz no Set 2)."><strong>BPFO</strong> 236,4 batidas/s</button>
+          </div>
+          <div class="glossary-def"><strong>Aceleração (g):</strong> Unidade de medida da força dos "trancos" vibratórios registrada pelo acelerômetro (1 g equivale à aceleração da gravidade terrestre).</div>
+        </div>
+      </div>
+
+      <div class="col-visual">
+        <div class="lab-plate">
+          <div class="plate-header">
+            <h2 class="plate-title">Anatomia do Rolamento: Onde Acontece a Falha no Set 2</h2>
+            <span class="tag tag-vermilion">PISTA EXTERNA FIXA (0 RPM)</span>
+          </div>
+          <div class="photo-stage">
+            <img src="assets/bearing.webp" alt="Anatomia interna de um rolamento: pista externa, pista interna, elementos rolantes e gaiola" />
+          </div>
+          <div class="plate-caption">
+            <span>16 ROLOS POR FILEIRA (REXNORD ZA-2115) · 1 IMPACTO A CADA 4,23 ms</span>
+            <span>ACELERÔMETRO INSTALADO NA CARCAÇA EXTERNA</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SLIDE 5: KDD 1 — OLHANDO O DADO BRUTO REAL                          -->
+    <!-- =================================================================== -->
+    <section class="slide" data-slide="5" data-stage="selecao" data-title="Olhando o Dado Bruto: O Que Existe Dentro de 1 Arquivo?">
+      <div class="col-theory">
+        <div>
+          <h1 class="slide-heading">Olhando o dado bruto: o que existe dentro de 1 arquivo?</h1>
+          <p class="slide-lead">
+            Antes de qualquer IA, cada um dos 984 arquivos é apenas um arquivo de texto com <strong>20.480 linhas × 4 colunas</strong> (uma coluna de aceleração em <span class="mono">g</span> para cada rolamento durante ~1 segundo).
+          </p>
+          <div class="data-snippet">
+            <div class="data-snippet-bar">
+              <span>ARQUIVO REAL: 2004.02.12.10.32.39 (IDX 0)</span>
+              <span>20.480 LINHAS × 4 SENSORES (g)</span>
+            </div>
+            <pre>Linha |     b1     |     b2     |     b3     |     b4
+  0   |  -0.049 g  |  -0.071 g  |  -0.132 g  |  -0.010 g
+  1   |  -0.042 g  |  -0.073 g  |  -0.007 g  |  -0.105 g
+  2   |  +0.015 g  |   0.000 g  |  +0.007 g  |   0.000 g
+  3   |  -0.051 g  |  +0.020 g  |  -0.002 g  |  +0.100 g
+  4   |  -0.107 g  |  +0.010 g  |  +0.127 g  |  +0.054 g</pre>
+          </div>
+          <p class="slide-lead" style="margin-bottom:0;">
+            Observe ao lado a diferença real entre <strong>20 milissegundos</strong> de um rolamento saudável (<span class="mono">idx 100</span>, oscilação calma perto de <span class="mono">±0,3g</span>) e o colapso mecânico (<span class="mono">idx 975</span>, choques violentos acima de <span class="mono">±2,0g</span>).
+          </p>
+        </div>
+
+        <div class="glossary-bar" data-glossary-group>
+          <div class="glossary-chips">
+            <button type="button" class="g-chip active" data-term="Sinal Bruto (Domínio do Tempo)" data-def="Série de medições instantâneas de aceleração (g) gravadas uma após a outra no tempo — aqui, 1 ponto a cada 0,05 milissegundo."><strong>Sinal Bruto</strong> Medição ponto a ponto</button>
+          </div>
+          <div class="glossary-def"><strong>Sinal Bruto:</strong> Série de medições instantâneas de aceleração (g) gravadas uma após a outra no tempo — aqui, 1 ponto a cada 0,05 milissegundo.</div>
+        </div>
+      </div>
+
+      <div class="col-visual">
+        <div class="lab-plate">
+          <div class="plate-header">
+            <h2 class="plate-title">Forma de Onda Real (Rolamento 1 · Primeiros 20 ms)</h2>
+            <span class="tag tag-ink">400 PONTOS REAIS DE 20.480</span>
+          </div>
+          <div class="chart-mount" id="chartSlide5"></div>
+          <div class="plate-caption">
+            <span>VERDE: SAUDÁVEL (IDX 100) · VERMELHO: FALHA SEVERA (IDX 975)</span>
+            <span>EIXO Y EM ACELERAÇÃO (g)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SLIDE 6: KDD 2 — LIMPEZA (MOTOR DESLIGADO 982–983)                  -->
+    <!-- =================================================================== -->
+    <section class="slide" data-slide="6" data-stage="preproc" data-title="Limpeza: Zero Nulos, Mas o Motor Foi Desligado!">
+      <div class="col-theory">
+        <div>
+          <h1 class="slide-heading">Limpeza: zero nulos… mas o motor foi desligado no final!</h1>
+          <p class="slide-lead">
+            Pré-processar dados de sensores vai muito além de procurar células vazias (<span class="mono">NaN</span>). Embora o Set 2 tenha <strong>0% de valores nulos</strong> e <strong>0 lacunas</strong>, inspecionar o fim do experimento revelou uma armadilha clássica:
+          </p>
+          <table class="spec-table">
+            <thead>
+              <tr><th>Arquivo (Idx)</th><th>Data / Hora</th><th>Vibração média (RMS)</th><th>Estado físico</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">980</td>
+                <td class="mono">19/02 05:52</td>
+                <td class="mono">0,3758 g</td>
+                <td><span class="tag tag-vermilion">Destruição severa</span></td>
+              </tr>
+              <tr class="row-alert">
+                <td class="mono">981</td>
+                <td class="mono">19/02 06:02</td>
+                <td class="mono">0,4838 g (pico 3,7g)</td>
+                <td><span class="tag tag-vermilion">Último arquivo ativo</span></td>
+              </tr>
+              <tr>
+                <td class="mono">982</td>
+                <td class="mono">19/02 06:12</td>
+                <td class="mono">0,0021 g</td>
+                <td><span class="tag tag-amber">Descartado · Motor OFF</span></td>
+              </tr>
+              <tr>
+                <td class="mono">983</td>
+                <td class="mono">19/02 06:22</td>
+                <td class="mono">0,0015 g</td>
+                <td><span class="tag tag-amber">Descartado · Motor OFF</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="slide-lead" style="margin-bottom:0;">
+            Se mantivéssemos <span class="mono">982–983</span>, a IA avaliaria ruído elétrico de máquina parada como se o rolamento ainda estivesse operando.
+          </p>
+        </div>
+
+        <div class="glossary-bar" data-glossary-group>
+          <div class="glossary-chips">
+            <button type="button" class="g-chip active" data-term="Shutdown (Motor OFF)" data-def="Momento após a quebra física em que a bancada foi desligada; o sinal cai para ~0,002 g (apenas ruído elétrico do cabo)."><strong>Motor OFF</strong> Arquivos 982–983</button>
+          </div>
+          <div class="glossary-def"><strong>Motor OFF:</strong> Momento após a quebra física em que a bancada foi desligada; o sinal cai para ~0,002 g (apenas ruído elétrico do cabo).</div>
+        </div>
+      </div>
+
+      <div class="col-visual">
+        <div class="lab-plate">
+          <div class="plate-header">
+            <h2 class="plate-title">Zoom nos Últimos 29 Arquivos (Idx 955 a 983)</h2>
+            <span class="tag tag-amber">QUEDA EM PENHASCO EM 982</span>
+          </div>
+          <div class="chart-mount" id="chartSlide6"></div>
+          <div class="plate-caption">
+            <span>982 ARQUIVOS ATIVOS MANTIDOS (0..981) · 2 ARQUIVOS REMOVIDOS (982–983)</span>
+            <span>EIXO Y: ENERGIA MÉDIA RMS (g)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SLIDE 7: KDD 2 — SPLIT TEMPORAL ANTI-LEAKAGE                        -->
+    <!-- =================================================================== -->
+    <section class="slide" data-slide="7" data-stage="preproc" data-title="Divisão Temporal: Por Que Jamais Embaralhar os Dados?">
+      <div class="col-theory">
+        <div>
+          <h1 class="slide-heading">Divisão temporal: por que jamais embaralhar os dados?</h1>
+          <p class="slide-lead">
+            Se usássemos uma divisão aleatória comum, arquivos do dia 6 (já degradados) entrariam no treino — isso é <strong>Data Leakage</strong> ("colar na prova"). Por isso, congelamos 4 zonas em ordem cronológica estrita antes de treinar qualquer modelo:
+          </p>
+          <ul class="bullet-list">
+            <li><span class="bullet-mark teal"></span><span><strong>Treino (<span class="mono">0..400</span> · 401 arq · 66,8h):</strong> só dados saudáveis. Onde o Autoencoder e a escala aprendem o padrão normal.</span></li>
+            <li><span class="bullet-mark"></span><span><strong>Zona Cinza (<span class="mono">401..450</span> · 50 arq · 8,3h):</strong> faixa de resguardo excluída de tudo para isolar fronteiras.</span></li>
+            <li><span class="bullet-mark indigo"></span><span><strong>Validação (<span class="mono">451..530</span> · 80 arq · 13,3h):</strong> saudável recente — usada só para conferir se o limiar gera alarmes falsos.</span></li>
+            <li><span class="bullet-mark vermilion"></span><span><strong>Teste / Degradação (<span class="mono">531..981</span> · 451 arq · 75,1h):</strong> da primeira microtrinca (<span class="mono">idx 532</span>) até o colapso final (<span class="mono">981</span>).</span></li>
           </ul>
         </div>
 
-        <div class="info-card">
-          <h3>🕵️ O Paradoxo do Rolamento 3: Por que Limiares Fixos Falham?</h3>
-          <p>
-            Uma descoberta crucial da nossa Análise Exploratória (EDA) no <code>2nd_test</code>: durante todo o período saudável (<code>0..400</code>), o <strong>Rolamento 3 (que NÃO falhou!)</strong> apresenta Curtose média de <strong>$4,53$</strong> (máx $6,70$) e energia na banda BPFO <strong>$10\times$ maior</strong> ($75.908$) que o Rolamento 1 ($7.835$, Curtose $3,43$)!
-          </p>
-          <p>
-            <strong>A Causa Física:</strong> O mecanismo de carga radial de 6.000 lbs aplica força diretamente próximo ao mancal 3, excitando o <strong>7º harmônico da rotação do eixo</strong> ($7 \times 33,06\text{ Hz} = 231,4\text{ Hz}$). Como a janela da banda <code>bpfo</code> vai de $216\text{ a }256\text{ Hz}$, esse pico estrutural estacionário cai dentro da banda desde o minuto zero!
-          </p>
-          <div class="callout callout-warn">
-            <strong>⚠️ Lição para Engenharia & IA:</strong> Se usássemos uma regra fixa como <em>"Curtose > 4,5 = Alarme"</em>, o Rolamento 3 saudável dispararia falso alarme o tempo todo! Ao aplicar o <strong><code>StandardScaler</code> (Z-Score) ajustado individualmente nos primeiros 400 arquivos de cada canal</strong>, o modelo aprende o baseline próprio de cada posição de sensor:
-            $$z_j = \frac{x_j - \mu_{\text{treino}, j}}{\sigma_{\text{treino}, j}}$$
+        <div class="glossary-bar" data-glossary-group>
+          <div class="glossary-chips">
+            <button type="button" class="g-chip active" data-term="Data Leakage" data-def="Vazamento de Dados: erro metodológico de deixar informação do futuro (fase de falha) contaminar o treino ou a normalização."><strong>Data Leakage</strong> Vazamento do futuro</button>
+            <button type="button" class="g-chip" data-term="Zona Cinza" data-def="Período de transição (50 arquivos) descartado de treino, validação e teste para evitar qualquer contaminação entre partições."><strong>Zona Cinza</strong> Faixa de isolamento</button>
           </div>
+          <div class="glossary-def"><strong>Data Leakage:</strong> Vazamento de Dados — erro metodológico de deixar informação do futuro (fase de falha) contaminar o treino ou a normalização.</div>
         </div>
       </div>
 
-      <!-- SIMULATOR 2: Signal & FFT Lab + Bearing 1..4 Paradox Explorer -->
-      <div class="sim-box">
-        <div class="sim-header">
-          <div class="sim-title">
-            <span class="status-dot" id="fftStatusDot"></span>
-            Simulador 02 · Laboratório de Sinais, Bandas FFT & Paradoxo B3 vs B1
+      <div class="col-visual">
+        <div class="lab-plate">
+          <div class="plate-header">
+            <h2 class="plate-title">As 4 Zonas Temporais do Set 2 (0 a 981 · 163,8 horas)</h2>
+            <span class="tag tag-teal">PROTOCOLO CONGELADO</span>
           </div>
-          <div style="display:flex; gap:0.35rem;">
-            <button type="button" class="pill-btn active" id="tabSimSignal">🎛️ Sintetizador FFT</button>
-            <button type="button" class="pill-btn" id="tabRealChannels">📊 Dados Reais: B1 vs B2 vs B3 vs B4</button>
+          <div class="chart-mount" id="chartSlide7"></div>
+          <div class="plate-caption">
+            <span>TREINO 0..400 | CINZA 401..450 | VAL 451..530 | TESTE 531..981</span>
+            <span>CURVA: B1 RMS REAL (g)</span>
           </div>
-        </div>
-
-        <!-- Panel A: Synthetic Signal + FFT -->
-        <div id="panelSimSignal">
-          <div class="canvas-wrap">
-            <canvas id="fftCanvas" width="680" height="360"></canvas>
-          </div>
-
-          <div class="readout-strip">
-            <div class="readout-item">
-              <div class="r-label">RMS</div>
-              <div class="r-val" id="featRms">0.077 g</div>
-            </div>
-            <div class="readout-item">
-              <div class="r-label">Curtose (Pearson)</div>
-              <div class="r-val" id="featKurt">3.43</div>
-            </div>
-            <div class="readout-item">
-              <div class="r-label">Crest Factor</div>
-              <div class="r-val" id="featCf">5.21</div>
-            </div>
-            <div class="readout-item">
-              <div class="r-label">Energia BPFO</div>
-              <div class="r-val" id="featEbpfo" style="color:var(--accent-cyan);">7.8k</div>
-            </div>
-            <div class="readout-item">
-              <div class="r-label">Energia High (2-5kHz)</div>
-              <div class="r-val" id="featEhigh" style="color:var(--accent-amber);">610k</div>
-            </div>
-          </div>
-
-          <div class="controls-grid">
-            <div class="control-group">
-              <div class="control-label">
-                <span>Choques Periódicos BPFO (236,4 Hz)</span>
-                <span class="control-val" id="valSimPulse">0%</span>
-              </div>
-              <input type="range" id="sliderSimPulse" min="0" max="100" step="5" value="0" />
-            </div>
-            <div class="control-group">
-              <div class="control-label">
-                <span>Ressonância Alta Freq. (2.000–5.000 Hz)</span>
-                <span class="control-val" id="valSimRes">15%</span>
-              </div>
-              <input type="range" id="sliderSimRes" min="0" max="100" step="5" value="15" />
-            </div>
-            <div class="control-group">
-              <div class="control-label">
-                <span>7º Harmônico Eixo (231,4 Hz · Efeito B3)</span>
-                <span class="control-val" id="valSimHarm">0%</span>
-              </div>
-              <input type="range" id="sliderSimHarm" min="0" max="100" step="5" value="0" />
-            </div>
-          </div>
-
-          <div class="preset-pills" id="fftPresetPills">
-            <button type="button" class="pill-btn active" data-preset="b1_healthy">🟢 B1 Saudável (idx=100)</button>
-            <button type="button" class="pill-btn" data-preset="b3_paradox">🟡 Paradoxo B3 Saudável (7º Harmônico 231,4 Hz)</button>
-            <button type="button" class="pill-btn" data-preset="b1_incipient">🟠 B1 Início de Trinca (idx=532 · Ressonância High)</button>
-            <button type="button" class="pill-btn" data-preset="b1_severe">🔴 B1 Falha Severa (idx=975 · Spalling)</button>
-          </div>
-        </div>
-
-        <!-- Panel B: Real 4 Bearings Comparison -->
-        <div id="panelRealChannels" style="display:none;">
-          <div class="canvas-wrap">
-            <canvas id="channelsCanvas" width="680" height="360"></canvas>
-          </div>
-          <div class="controls-grid">
-            <div class="control-group">
-              <div class="control-label">
-                <span>Métrica Comparada nos 4 Canais</span>
-              </div>
-              <div class="preset-pills" style="margin-top:0.2rem;" id="channelMetricPills">
-                <button type="button" class="pill-btn active" data-cmetric="rms">RMS (g)</button>
-                <button type="button" class="pill-btn" data-cmetric="kurtosis">Curtose</button>
-                <button type="button" class="pill-btn" data-cmetric="bpfo">Energia Banda BPFO</button>
-              </div>
-            </div>
-            <div class="control-group">
-              <div class="control-label">
-                <span>Escala de Visualização</span>
-              </div>
-              <div class="preset-pills" style="margin-top:0.2rem;" id="channelScalePills">
-                <button type="button" class="pill-btn active" data-cscale="raw">Valores Físicos Brutos (Mostra Paradoxo B3)</button>
-                <button type="button" class="pill-btn" data-cscale="zscore">Padronizado Z-Score no Treino (Corrige Baseline)</button>
-              </div>
-            </div>
-          </div>
-          <p style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.75rem;">
-            💡 <strong>Observe nos dados reais:</strong> Na escala física bruta, a curva amarela (<strong>Rolamento 3</strong>) fica acima da curva azul (<strong>Rolamento 1</strong>) durante quase todo o ensaio, mas permanece <em>estacionária</em>. Quando mudamos para <strong>Z-Score ajustado no treino (0..400)</strong>, todos os canais partem do mesmo centro $0\sigma$ e apenas o Rolamento 1 explode na degradação!
-          </p>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ===================================================================== -->
-  <!-- CHAPTER 3: PHM & TEMPORAL PROTOCOL                                    -->
-  <!-- ===================================================================== -->
-  <section class="chapter" id="phm">
-    <div class="chapter-header">
-      <span class="chapter-tag">Capítulo 03 · PHM (Prognostics and Health Management)</span>
-      <h2 class="chapter-title">Anatomia dos 984 Snapshots, Fenômeno de Healing e Prevenção de Data Leakage</h2>
-      <p class="chapter-desc">
-        Em séries temporais de degradação mecânica, embaralhar dados aleatoriamente (<code>train_test_split(shuffle=True)</code>) é um erro metodológico fatal: coloca dados do futuro degradado dentro do treino, destruindo a validade científica. Nosso protocolo congela a divisão estritamente em ordem cronológica (<code>configs/labeling.yaml</code>).
-      </p>
-    </div>
+    <!-- =================================================================== -->
+    <!-- SLIDE 8: KDD 3 — FEATURE ENGINE PARTE 1 (DOMÍNIO DO TEMPO)          -->
+    <!-- =================================================================== -->
+    <section class="slide" data-slide="8" data-stage="transf" data-title="Feature Engine (Tempo): De 20.480 Pontos a 5 Métricas">
+      <div class="col-theory">
+        <div>
+          <h1 class="slide-heading">Feature Engine (Tempo): de 20.480 pontos a 5 métricas</h1>
+          <p class="slide-lead">
+            Jogar 20.480 pontos brutos direto no Autoencoder faz a rede gastar esforço tentando copiar ruído aleatório. Primeiro resumimos cada segundo em <strong>5 indicadores no domínio do tempo</strong>:
+          </p>
 
-    <div class="lab-grid">
-      <div class="theory-panel">
-        <div class="info-card">
-          <h3>🧭 As 5 Zonas Temporais do Set 2 (163,8 Horas Contínuas)</h3>
-          <ul style="padding-left:1.2rem; color:var(--text-secondary); font-size:0.9rem; display:flex; flex-direction:column; gap:0.55rem;">
-            <li><span class="badge badge-green">Treino [0..400] (66,8h)</span> <strong>Regime Saudável Estacionário:</strong> Os autoencoders e o <code>StandardScaler</code> são ajustados <em>exclusivamente</em> aqui. O modelo nunca vê falhas no treino.</li>
-            <li><span class="badge" style="background:rgba(148,163,184,0.2); color:var(--text-secondary);">Zona Cinza [401..450] (8,3h)</span> <strong>Buffer de Isolamento:</strong> Excluída de qualquer cálculo para evitar contaminação de fronteira entre treino e validação.</li>
-            <li><span class="badge badge-cyan">Validação [451..530] (13,3h)</span> <strong>Calibração Cega do Limiar:</strong> Usada apenas para verificar a taxa de falsos alarmes e fixar o limiar (percentil 99 do treino).</li>
-            <li><span class="badge badge-red">Teste / Degradação [531..981] (75,1h)</span> <strong>Da Microtrinca ao Colapso:</strong> No arquivo <strong>532</strong> (~88,6h de ensaio), nasce a falha incipiente na pista externa (confirmada por Qiu et al., 2006). No arquivo <strong>981</strong>, o rolamento colapsa ($\text{RMS} > 0,72\text{ g}$).</li>
-            <li><span class="badge badge-amber">Shutdown [982..983]</span> <strong>Motor Desligado:</strong> Após a falha total, o motor é desligado ($\text{RMS} < 0,002\text{ g}$); descartados da avaliação.</li>
+          <div class="formula-interactive" data-formula="time-feats">
+            <div class="formula-hint">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              CLIQUE PARA VER POR QUE CADA FÓRMULA É ASSIM
+            </div>
+            <div class="formula-eq">
+              <button type="button" class="f-term t-teal active" data-info="RMS = √(média de xᵢ²). Elevamos ao quadrado porque a vibração oscila entre + e − (a média simples daria ~zero!). Mede a energia global — cresce forte na falha avançada (0,077g → 0,484g).">RMS = √(Σ xᵢ² / N)</button>
+              <button type="button" class="f-term t-vermilion" data-info="Curtose eleva os desvios à 4ª potência! Isso faz pequenos 'espinhos' (batidas secas da trinca) pesarem muito, disparando cedo (3,43 saudável → 5,62 na abertura da trinca em idx 705).">Curtose = média(z⁴)</button>
+              <button type="button" class="f-term" data-info="Peak = maior tranco absoluto (|x|ₘáₓ), P2P = amplitude total (máx − mín), Crest Factor = Peak ÷ RMS (destaca impactos isolados antes de o RMS subir).">Peak · P2P · Crest</button>
+            </div>
+            <div class="formula-readout"><strong>RMS = √(Σ xᵢ² / N):</strong> Elevamos ao quadrado porque a vibração oscila entre + e − (a média simples daria ~zero!). Mede a energia global — cresce forte na falha avançada (0,077g → 0,484g).</div>
+          </div>
+
+          <div class="data-snippet">
+            <div class="data-snippet-bar">
+              <span>COMO O DADO FICOU · ARQUIVO 0 (20.480 LINHAS → 1 LINHA)</span>
+              <span>5 FEATURES DE TEMPO</span>
+            </div>
+            <pre>rms = 0.0742 g  |  peak = 0.454 g  |  p2p = 0.840 g
+crest_factor = 6.12  |  kurtosis = 3.63</pre>
+          </div>
+        </div>
+
+        <div class="glossary-bar" data-glossary-group>
+          <div class="glossary-chips">
+            <button type="button" class="g-chip active" data-term="RMS" data-def="Root Mean Square: energia média eficaz da vibração no segundo analisado."><strong>RMS</strong> Energia média</button>
+            <button type="button" class="g-chip" data-term="Curtose" data-def="Mede a presença de picos pontuais ('espinhos'/choques) no sinal. Normal ≈ 3,0–3,5; impactos de trinca elevam rapidamente."><strong>Curtose</strong> Medidor de picos</button>
+            <button type="button" class="g-chip" data-term="Crest Factor" data-def="Fator de Crista = Peak ÷ RMS. Detecta choques secos isolados antes que a vibração geral aumente."><strong>Crest Factor</strong> Pico ÷ Energia</button>
+          </div>
+          <div class="glossary-def"><strong>RMS:</strong> Root Mean Square — energia média eficaz da vibração no segundo analisado.</div>
+        </div>
+      </div>
+
+      <div class="col-visual">
+        <div class="lab-plate">
+          <div class="plate-header">
+            <h2 class="plate-title">Como RMS e Curtose Reagem ao Longo da Vida (B1)</h2>
+            <span class="tag tag-ink">ESCALA NORMALIZADA (0 A 100%)</span>
+          </div>
+          <div class="chart-mount" id="chartSlide8"></div>
+          <div class="plate-caption">
+            <span>CURTOSE SALTA CEDO NOS IMPACTOS (IDX 705) · RMS SOBE NO COLAPSO</span>
+            <span>DADOS REAIS: B1 (0..981)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SLIDE 9: KDD 3 — FFT EXPLICADA (MUDANÇA DE EIXO TEMPO → FREQUÊNCIA) -->
+    <!-- =================================================================== -->
+    <section class="slide" data-slide="9" data-stage="transf" data-title="Feature Engine (FFT): Mudando o Jeito de Enxergar o Sinal">
+      <div class="col-theory">
+        <div>
+          <h1 class="slide-heading">O que é FFT? Mudando o eixo para enxergar ritmos</h1>
+          <p class="slide-lead">
+            A <strong>FFT</strong> (<em>Fast Fourier Transform</em>) não cria dados novos — ela <strong>muda a interpretação do mesmo 1 segundo de vibração</strong>:
+          </p>
+          <ul class="bullet-list">
+            <li><span class="bullet-mark"></span><span><strong>Antes (Domínio do Tempo):</strong> Eixo X = <strong>Tempo (ms)</strong>, Eixo Y = <strong>Aceleração (g)</strong>. Todas as vibrações aparecem emboladas numa só onda.</span></li>
+            <li><span class="bullet-mark teal"></span><span><strong>Depois da FFT (Domínio da Frequência):</strong> Eixo X = <strong>Frequência em Hz (quantas vezes por segundo uma vibração se repete)</strong>, Eixo Y = <strong>Amplitude</strong> que a vibração atinge naquele ritmo!</span></li>
+            <li><span class="bullet-mark indigo"></span><span><strong>Analogia do equalizador de música:</strong> em vez de ver o som misturado no tempo, você vê separadamente quanto tem de <strong>grave</strong> (<span class="mono">low 0–500 Hz</span>), <strong>médio</strong> (<span class="mono">mid 500–2k Hz</span>) e <strong>agudo</strong> (<span class="mono">high 2k–5k Hz</span>), além das 3 janelas exatas de defeito (<span class="mono">bpfo</span>, <span class="mono">bpfi</span>, <span class="mono">2×bsf</span>).</span></li>
+          </ul>
+          <div class="data-snippet">
+            <div class="data-snippet-bar">
+              <span>TOTAL POR ARQUIVO: 5 (TEMPO) + 6 BANDAS (FFT) = 11 FEATURES</span>
+              <span>RESOLUÇÃO: 0,98 Hz</span>
+            </div>
+            <pre>Bandas FFT: low [0–500Hz] · mid [500–2k] · high [2k–5k]
+            bpfo [216–256] · bpfi [272–322] · bsf2x [255–302]</pre>
+          </div>
+        </div>
+
+        <div class="glossary-bar" data-glossary-group>
+          <div class="glossary-chips">
+            <button type="button" class="g-chip active" data-term="FFT" data-def="Fast Fourier Transform: troca o eixo do Tempo (s) pelo eixo da Frequência (Hz), mostrando a amplitude de cada ritmo escondido na vibração."><strong>FFT</strong> Tempo → Frequência (Hz)</button>
+            <button type="button" class="g-chip" data-term="Banda de Energia" data-def="Soma da força (amplitude²) de todas as frequências dentro de uma faixa específica — transforma um espectro inteiro em 1 único número."><strong>Banda de Energia</strong> Soma na faixa Hz</button>
+            <button type="button" class="g-chip" data-term="BPFI e 2×BSF" data-def="BPFI (~297 Hz): batidas por segundo em trinca na pista interna giratória. 2×BSF (~278 Hz): batidas quando o defeito está no próprio rolo girando."><strong>BPFI / 2×BSF</strong> Outras frequências de falha</button>
+          </div>
+          <div class="glossary-def"><strong>FFT:</strong> Fast Fourier Transform — troca o eixo do Tempo (s) pelo eixo da Frequência (Hz), mostrando a amplitude de cada ritmo escondido na vibração.</div>
+        </div>
+      </div>
+
+      <div class="col-visual">
+        <div class="lab-plate">
+          <div class="plate-header">
+            <h2 class="plate-title" id="fftPlateTitle">Domínio do Tempo — O Mesmo Sinal (Idx 100 vs. Idx 950)</h2>
+            <div class="plate-controls">
+              <button type="button" class="ctrl-btn active" id="btnViewTime">1. Domínio do Tempo (ms × g)</button>
+              <button type="button" class="ctrl-btn btn-teal" id="btnViewFreq">2. Aplicar FFT (Hz × Amplitude)</button>
+            </div>
+          </div>
+          <div class="chart-mount" id="chartSlide9"></div>
+          <div class="plate-caption">
+            <span id="fftPlateCap">EIXO X: TEMPO (0 A 20 ms) · SINAL MISTURADO DE B1</span>
+            <span>ALTERNE ACIMA PARA VER A TRANSFORMAÇÃO FFT REAL</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SLIDE 10: KDD 3 — QUIZ PARADOXO DO ROLAMENTO 3 + Z-SCORE            -->
+    <!-- =================================================================== -->
+    <section class="slide" data-slide="10" data-stage="transf" data-title="Desafio para a Turma: Paradoxo do Rolamento 3 & Z-Score">
+      <div class="col-theory">
+        <div>
+          <h1 class="slide-heading">Desafio para a turma: qual rolamento falhou?</h1>
+
+          <div class="quiz-banner" id="quizBanner">
+            <strong>Pergunta ao vivo:</strong> Olhando os primeiros 2 dias saudáveis (arquivos <span class="mono">0..400</span>) ao lado, um dos rolamentos já começa cheio de "espinhos" altos e curtose acima de 4,5. <strong>Qual vocês diriam que quebrou?</strong>
+          </div>
+
+          <div id="quizExplanation" style="display:none;">
+            <p class="slide-lead" style="font-size:0.98rem; margin-bottom:12px;">
+              <strong>Pegadinha real da NASA:</strong> o <strong>Rolamento 3 (amarelo) NUNCA falhou</strong> neste teste! Esses "espinhos" são o padrão natural dele (carga radial direta no mancal 3 + 7º harmônico do eixo em <span class="mono">231,4 Hz</span>). Quem quebrou foi o <strong>Rolamento 1 (vermelho)</strong>!
+            </p>
+            <p class="slide-lead" style="font-size:0.95rem; margin-bottom:10px;">
+              Por isso <strong>regras fixas falham</strong>. Com o <strong>Z-Score</strong> ajustado só no treino (<span class="mono">0..400</span>) de cada sensor, todos partem de <span class="mono">0σ</span> e só quem foge do <em>próprio</em> normal dispara!
+            </p>
+          </div>
+
+          <div class="formula-interactive" data-formula="zscore">
+            <div class="formula-hint">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              FÓRMULA DO Z-SCORE (CLIQUE EM CADA TERMO · EXEMPLO REAL IDX 532)
+            </div>
+            <div class="formula-eq">
+              <span>z</span><span class="f-op">=</span>
+              <span>(</span>
+              <button type="button" class="f-term t-vermilion active" data-info="Valor medido agora no arquivo 532: b1_rms = 0,0823 g (a olho nu parece quase igual ao normal!).">x</button>
+              <span class="f-op">−</span>
+              <button type="button" class="f-term t-teal" data-info="Média saudável aprendida APENAS nos arquivos 0..400: μ = 0,0772 g.">μ_treino</button>
+              <span>)</span><span class="f-op">/</span>
+              <button type="button" class="f-term t-indigo" data-info="Desvio padrão normal do treino (0..400): σ = 0,0011 g. Como o normal variava pouquíssimo, +0,0051 g já equivale a +4,70 σ acima do normal!">σ_treino</button>
+              <span class="f-op">= +4,70 σ</span>
+            </div>
+            <div class="formula-readout"><strong>x:</strong> Valor medido agora no arquivo 532: b1_rms = 0,0823 g (a olho nu parece quase igual ao normal!).</div>
+          </div>
+        </div>
+
+        <div class="glossary-bar" data-glossary-group>
+          <div class="glossary-chips">
+            <button type="button" class="g-chip active" data-term="Z-Score (StandardScaler)" data-def="Converte cada feature em 'quantos desvios padrão (σ) ela está distante do comportamento normal daquele sensor específico' (média 0, desvio 1)."><strong>Z-Score</strong> Escala em desvios (σ)</button>
+            <button type="button" class="g-chip" data-term="Desvio Padrão (σ)" data-def="Mede o quanto uma variável costuma oscilar naturalmente no regime saudável; quanto menor o σ, mais sensível fica a detecção de desvios."><strong>Desvio Padrão (σ)</strong> Oscilação normal</button>
+          </div>
+          <div class="glossary-def"><strong>Z-Score:</strong> Converte cada feature em "quantos desvios padrão (σ) ela está distante do comportamento normal daquele sensor específico" (média 0, desvio 1).</div>
+        </div>
+      </div>
+
+      <div class="col-visual">
+        <div class="lab-plate">
+          <div class="plate-header">
+            <h2 class="plate-title" id="b3PlateTitle">Curtose Bruta dos 4 Rolamentos (Fase Inicial · 0..400)</h2>
+            <div class="plate-controls">
+              <button type="button" class="ctrl-btn btn-alert active" id="btnQuizRaw">1. Desafio: Bruto (0..400)</button>
+              <button type="button" class="ctrl-btn btn-teal" id="btnQuizZ">2. Revelar Verdade + Z-Score (0..981)</button>
+            </div>
+          </div>
+          <div class="chart-mount" id="chartSlide10"></div>
+          <div class="plate-caption">
+            <span id="b3PlateCap">4 SENSORES REAIS DO SET 2 · QUAL DESTES ROLAMENTOS QUEBROU?</span>
+            <span>DADOS REAIS: NASA IMS SET 2</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SLIDE 11: KDD 4 — POR DENTRO DE 1 NEURÔNIO (SEM CAIXA-PRETA)        -->
+    <!-- =================================================================== -->
+    <section class="slide" data-slide="11" data-stage="mineracao" data-title="Por Dentro de 1 Neurônio (Sem Caixa-Preta)">
+      <div class="col-theory">
+        <div>
+          <h1 class="slide-heading">Antes do Autoencoder: o que 1 neurônio realmente faz?</h1>
+          <p class="slide-lead">
+            Uma rede neural parece mágica até olharmos para dentro de <strong>1 único neurônio</strong>. Ele recebe as 11 features normalizadas (<span class="mono">x₁…x₁₁</span>), faz uma média ponderada e aplica uma curva suave:
+          </p>
+          <div class="formula-interactive" data-formula="neuron">
+            <div class="formula-hint">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              CLIQUE EM CADA PEÇA DA EQUAÇÃO DO NEURÔNIO
+            </div>
+            <div class="formula-eq">
+              <span>y</span><span class="f-op">=</span>
+              <button type="button" class="f-term t-indigo" data-info="GELU (Gaussian Error Linear Unit): função de ativação suave que 'dobra' a linha reta em curva. Sem ela, empilhar camadas seria apenas álgebra linear (como um PCA).">GELU</button>
+              <span>(</span>
+              <button type="button" class="f-term t-teal active" data-info="Pesos (w₁…w₁₁): números que a IA ajusta durante o treino para decidir o quanto cada uma das 11 features importa para aquele neurônio.">w₁·x₁ + … + w₁₁·x₁₁</button>
+              <span class="f-op">+</span>
+              <button type="button" class="f-term t-amber" data-info="Viés / Bias (b): desloca o ponto de ativação do neurônio para cima ou para baixo — como ajustar o 'zero' de uma balança.">b</button>
+              <span>)</span>
+            </div>
+            <div class="formula-readout"><strong>w₁·x₁ + … + w₁₁·x₁₁:</strong> Pesos (w): números que a IA ajusta durante o treino para decidir o quanto cada uma das 11 features importa para aquele neurônio.</div>
+          </div>
+          <p class="slide-lead" style="margin-bottom:0;">
+            Quando empilhamos vários neurônios em camadas conectadas uma à outra, chamamos isso de <strong>MLP</strong> (<em>Multi-Layer Perceptron</em>). Nosso Autoencoder inteiro tem apenas <strong>1.967 parâmetros</strong> (pesos + vieses)!
+          </p>
+        </div>
+
+        <div class="glossary-bar" data-glossary-group>
+          <div class="glossary-chips">
+            <button type="button" class="g-chip active" data-term="MLP" data-def="Multi-Layer Perceptron: rede neural clássica formada por camadas densas onde cada neurônio recebe todas as saídas da camada anterior."><strong>MLP</strong> Camadas densas</button>
+            <button type="button" class="g-chip" data-term="GELU" data-def="Função de ativação não-linear suave que permite à rede aprender fronteiras curvas em torno do comportamento saudável."><strong>GELU</strong> Curva de ativação</button>
+            <button type="button" class="g-chip" data-term="Parâmetros" data-def="Soma de todos os pesos (w) e vieses (b) ajustados automaticamente no treino. Nosso modelo completo tem apenas 1.967 números!"><strong>1.967 Parâmetros</strong> Pesos + Vieses</button>
+          </div>
+          <div class="glossary-def"><strong>MLP:</strong> Multi-Layer Perceptron — rede neural clássica formada por camadas densas onde cada neurônio recebe todas as saídas da camada anterior.</div>
+        </div>
+      </div>
+
+      <div class="col-visual">
+        <div class="lab-plate">
+          <div class="plate-header">
+            <h2 class="plate-title">Anatomia Visual de 1 Neurônio Artificial</h2>
+            <span class="tag tag-indigo">SOMA PONDERADA → ATIVAÇÃO GELU</span>
+          </div>
+          <div class="photo-stage" style="padding:4px 0;">
+            <svg viewBox="0 0 660 400" width="100%" height="100%" aria-label="Diagrama de 1 neurônio artificial recebendo entradas x, multiplicando por pesos w, somando viés b e passando pela ativação GELU">
+              <!-- Inputs -->
+              <rect x="20" y="55" width="130" height="44" fill="#F3F5F7" stroke="#0F2942" stroke-width="1.5"/>
+              <text x="85" y="75" text-anchor="middle" font-family="JetBrains Mono" font-size="13" font-weight="700" fill="#0F2942">x₁ (b1_rms)</text>
+              <text x="85" y="91" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#0B6E64">+0.67 σ</text>
+
+              <rect x="20" y="135" width="130" height="44" fill="#F3F5F7" stroke="#0F2942" stroke-width="1.5"/>
+              <text x="85" y="155" text-anchor="middle" font-family="JetBrains Mono" font-size="13" font-weight="700" fill="#0F2942">x₅ (kurtosis)</text>
+              <text x="85" y="171" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#0B6E64">+1.01 σ</text>
+
+              <rect x="20" y="215" width="130" height="44" fill="#F3F5F7" stroke="#0F2942" stroke-width="1.5"/>
+              <text x="85" y="235" text-anchor="middle" font-family="JetBrains Mono" font-size="13" font-weight="700" fill="#0F2942">x₈ (e_high)</text>
+              <text x="85" y="251" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#0B6E64">+0.45 σ</text>
+
+              <text x="85" y="294" text-anchor="middle" font-family="JetBrains Mono" font-size="14" fill="#486581">⋮ (11 features)</text>
+
+              <!-- Weight Lines -->
+              <line x1="150" y1="77" x2="295" y2="175" stroke="#0B6E64" stroke-width="2.2"/>
+              <rect x="188" y="98" width="42" height="22" fill="#E3F4F1" stroke="#0B6E64"/>
+              <text x="209" y="113" text-anchor="middle" font-family="JetBrains Mono" font-size="12" font-weight="700" fill="#0B6E64">× w₁</text>
+
+              <line x1="150" y1="157" x2="295" y2="185" stroke="#0B6E64" stroke-width="2.2"/>
+              <rect x="188" y="154" width="42" height="22" fill="#E3F4F1" stroke="#0B6E64"/>
+              <text x="209" y="169" text-anchor="middle" font-family="JetBrains Mono" font-size="12" font-weight="700" fill="#0B6E64">× w₅</text>
+
+              <line x1="150" y1="237" x2="295" y2="198" stroke="#0B6E64" stroke-width="2.2"/>
+              <rect x="188" y="212" width="42" height="22" fill="#E3F4F1" stroke="#0B6E64"/>
+              <text x="209" y="227" text-anchor="middle" font-family="JetBrains Mono" font-size="12" font-weight="700" fill="#0B6E64">× w₈</text>
+
+              <!-- Bias Arrow -->
+              <line x1="335" y1="312" x2="335" y2="232" stroke="#995405" stroke-width="2" stroke-dasharray="4 3"/>
+              <rect x="282" y="312" width="106" height="36" fill="#FDF3E3" stroke="#995405" stroke-width="1.5"/>
+              <text x="335" y="335" text-anchor="middle" font-family="JetBrains Mono" font-size="12.5" font-weight="700" fill="#995405">+ Viés (b)</text>
+
+              <!-- Sum Node -->
+              <circle cx="335" cy="190" r="42" fill="#0F2942"/>
+              <text x="335" y="187" text-anchor="middle" font-family="Barlow Condensed" font-size="28" font-weight="700" fill="#FFFFFF">Σ</text>
+              <text x="335" y="207" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" fill="#9FB7CE">Soma + b</text>
+
+              <!-- Arrow to GELU -->
+              <line x1="377" y1="190" x2="430" y2="190" stroke="#0F2942" stroke-width="2.2"/>
+
+              <!-- GELU Box with smooth curve -->
+              <rect x="430" y="138" width="112" height="104" fill="#ECEFFA" stroke="#33429E" stroke-width="2"/>
+              <text x="486" y="158" text-anchor="middle" font-family="JetBrains Mono" font-size="12" font-weight="700" fill="#33429E">GELU</text>
+              <line x1="444" y1="215" x2="528" y2="215" stroke="#B4C3D2" stroke-width="1"/>
+              <line x1="486" y1="168" x2="486" y2="232" stroke="#B4C3D2" stroke-width="1"/>
+              <path d="M 446 216 Q 478 220 490 206 T 526 170" fill="none" stroke="#33429E" stroke-width="3"/>
+
+              <!-- Output Arrow -->
+              <line x1="542" y1="190" x2="578" y2="190" stroke="#0F2942" stroke-width="2.2"/>
+              <rect x="578" y="166" width="66" height="48" fill="#0F2942"/>
+              <text x="611" y="195" text-anchor="middle" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#FFFFFF">y</text>
+              <text x="611" y="232" text-anchor="middle" font-family="Atkinson Hyperlegible" font-size="12" fill="#486581">Saída para</text>
+              <text x="611" y="248" text-anchor="middle" font-family="Atkinson Hyperlegible" font-size="12" fill="#486581">próx. camada</text>
+            </svg>
+          </div>
+          <div class="plate-caption">
+            <span>NOSSO MODELO EMPILHA 6 CAMADAS DESSE BLOCO SIMPLES</span>
+            <span>TOTAL: 1.967 PARÂMETROS TREINÁVEIS</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SLIDE 12: KDD 4 — ARQUITETURA DO AUTOENCODER (11 → 4 → 11)          -->
+    <!-- =================================================================== -->
+    <section class="slide" data-slide="12" data-stage="mineracao" data-title="Arquitetura do Autoencoder: O Segredo do Gargalo de 4 Números">
+      <div class="col-theory">
+        <div>
+          <h1 class="slide-heading">A ampulheta do Autoencoder: o segredo do gargalo de 4 números</h1>
+          <p class="slide-lead">
+            Imagine um desenhista treinado <strong>apenas desenhando rolamentos saudáveis</strong>, mas obrigado a resumir tudo em apenas <strong>4 anotações num papelzinho</strong> antes de redesenhar a peça:
+          </p>
+          <ul class="bullet-list">
+            <li><span class="bullet-mark teal"></span><span><strong>Encoder (<span class="mono">11 → 32 → 16 → 4</span>):</strong> Comprime as 11 features normalizadas em apenas 4 números compactos.</span></li>
+            <li><span class="bullet-mark indigo"></span><span><strong>Espaço Latente / Gargalo (<span class="mono">4 números</span>):</strong> Por que não usar 11 no meio? Com 11, a rede apenas copiaria a entrada para a saída (<em>overfitting</em> — reconstruiria até falhas sem errar!). Com 4, ela é forçada a aprender apenas as <strong>regras físicas do normal</strong>.</span></li>
+            <li><span class="bullet-mark vermilion"></span><span><strong>Decoder (<span class="mono">4 → 16 → 32 → 11</span>):</strong> Tenta reconstruir as 11 features originais (<span class="mono">x̂</span>) usando apenas aqueles 4 números.</span></li>
           </ul>
         </div>
 
-        <div class="info-card">
-          <h3>🩹 O Fenômeno Mecânico de <em>Healing</em> (Alisamento entre <code>750..880</code>)</h3>
-          <p>
-            Arraste o cursor na linha do tempo ao lado até o arquivo <strong>705</strong> e depois até <strong>820</strong>. Você notará algo fascinante: após a abertura abrupta da trinca em <code>700..720</code> (onde a Curtose salta para $6,9$), a vibração <strong>diminui temporariamente entre os arquivos 750 e 880</strong> antes de explodir novamente no <code>900+</code>!
-          </p>
-          <p>
-            Na tribologia e fadiga de rolamentos, esse fenômeno é conhecido como <strong><em>healing</em> (alisamento mecânico)</strong>: a passagem repetida dos rolos sob 6.000 lbs de carga "lixa" e arredonda momentaneamente as bordas vivas da micro-cratera recém-aberta, suavizando o impacto até que a fadiga subsuperficial cause o lascamento severo (<em>spalling</em>).
-          </p>
-          <div class="callout callout-danger">
-            <strong>🚨 Simule o Data Leakage ao lado:</strong> Ative o botão <em>"Simular Split Aleatório (Data Leakage)"</em> no painel ao lado para ver na prática como misturar dados futuros no <code>StandardScaler</code> infla o desvio padrão $\sigma$ em até $18\times$, cegando o detector para a microtrinca inicial!
+        <div class="glossary-bar" data-glossary-group>
+          <div class="glossary-chips">
+            <button type="button" class="g-chip active" data-term="Espaço Latente (Gargalo)" data-def="Camada estreita central (4 dimensões) que obriga o modelo a resumir o padrão saudável em vez de decorar cada amostra."><strong>Espaço Latente</strong> Gargalo de 4 números</button>
+            <button type="button" class="g-chip" data-term="Overfitting" data-def="Quando a rede decora os dados de treino (ou copia a identidade) e perde a capacidade de estranhar anomalias reais."><strong>Overfitting</strong> Decorar em vez de aprender</button>
           </div>
+          <div class="glossary-def"><strong>Espaço Latente:</strong> Camada estreita central (4 dimensões) que obriga o modelo a resumir o padrão saudável em vez de decorar cada amostra.</div>
         </div>
       </div>
 
-      <!-- SIMULATOR 3: Interactive 984-File Timeline Scrubber + Data Leakage Simulator -->
-      <div class="sim-box">
-        <div class="sim-header">
-          <div class="sim-title">
-            <span class="status-dot" id="phmStatusDot"></span>
-            Simulador 03 · Máquina do Tempo (984 Snapshots Reais) & Data Leakage
+      <div class="col-visual">
+        <div class="lab-plate">
+          <div class="plate-header">
+            <h2 class="plate-title">Arquitetura 11 → 32 → 16 → [4] → 16 → 32 → 11</h2>
+            <span class="tag tag-indigo">COMPRESSÃO 11 → 4</span>
           </div>
-          <button type="button" class="pill-btn" id="btnToggleLeakage" style="border-color:var(--accent-red); color:var(--accent-red);">
-            🧪 Simular Erro: Split Aleatório (Data Leakage)
-          </button>
-        </div>
-
-        <div class="canvas-wrap">
-          <canvas id="phmCanvas" width="680" height="360"></canvas>
-        </div>
-
-        <div class="readout-strip">
-          <div class="readout-item">
-            <div class="r-label">Arquivo / Tempo</div>
-            <div class="r-val" id="phmReadIdx">#532 (88.7h)</div>
+          <div class="photo-stage" style="padding:4px 0;">
+            <svg viewBox="0 0 680 410" width="100%" height="100%" id="aeArchSvg" aria-label="Diagrama da arquitetura em ampulheta do MLP Autoencoder com 11 entradas, camadas 32 e 16, gargalo latente de 4 neurônios, camadas 16 e 32 e 11 saídas reconstruídas"></svg>
           </div>
-          <div class="readout-item">
-            <div class="r-label">Zona do Protocolo</div>
-            <div class="r-val" id="phmReadZone" style="color:var(--accent-red);">TESTE (Degradação)</div>
-          </div>
-          <div class="readout-item">
-            <div class="r-label">RUL Até o Colapso</div>
-            <div class="r-val" id="phmReadRul" style="color:var(--accent-cyan);">74.83 h (449 arq)</div>
-          </div>
-          <div class="readout-item">
-            <div class="r-label">B1 RMS / Curtose</div>
-            <div class="r-val" id="phmReadMetrics">0.080g / 3.58</div>
-          </div>
-          <div class="readout-item">
-            <div class="r-label">Z-Score High Freq</div>
-            <div class="r-val" id="phmReadZ">+4.8 σ</div>
+          <div class="plate-caption">
+            <span>ENCODER (COMPRIME) · GARGALO LATENTE z (4) · DECODER (RECONSTRÓI x̂)</span>
+            <span>ENTRADA x ≈ SAÍDA x̂ SOMENTE NO SAUDÁVEL</span>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div class="controls-grid">
-          <div class="control-group" style="grid-column: 1 / -1;">
-            <div class="control-label">
-              <span>Arraste na Linha do Tempo Real (Arquivo 0 a 983 · 12/Fev a 19/Fev/2004)</span>
-              <span class="control-val" id="valPhmCursor">Idx 532 · 16/02 03:12</span>
+    <!-- =================================================================== -->
+    <!-- SLIDE 13: KDD 4 — TREINO, ERRO MSE & LIMIAR                         -->
+    <!-- =================================================================== -->
+    <section class="slide" data-slide="13" data-stage="mineracao" data-title="Como o Modelo Treina e Como Nasce o Alarme (MSE + Limiar)">
+      <div class="col-theory">
+        <div>
+          <h1 class="slide-heading">Como a rede treina e como nasce o alarme (MSE + Limiar)</h1>
+          <div class="formula-interactive" data-formula="mse">
+            <div class="formula-hint">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              CLIQUE NOS TERMOS DO ERRO DE RECONSTRUÇÃO (MSE)
             </div>
-            <input type="range" id="sliderPhmCursor" min="0" max="983" step="1" value="532" />
-          </div>
-        </div>
-
-        <div class="preset-pills" id="phmMilestonePills">
-          <button type="button" class="pill-btn" data-idx="100">🟢 Idx 100 (Saudável Estável)</button>
-          <button type="button" class="pill-btn" data-idx="425">⚪ Idx 425 (Zona Cinza)</button>
-          <button type="button" class="pill-btn" data-idx="480">🔵 Idx 480 (Validação)</button>
-          <button type="button" class="pill-btn active" data-idx="532">⚡ Idx 532 (1º Alarme MLP · Microtrinca)</button>
-          <button type="button" class="pill-btn" data-idx="705">🟠 Idx 705 (Pico Abertura Trinca)</button>
-          <button type="button" class="pill-btn" data-idx="820">🩹 Idx 820 (Fase de Healing / Alisamento)</button>
-          <button type="button" class="pill-btn" data-idx="975">🔴 Idx 975 (Colapso Iminente)</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================================================================== -->
-  <!-- CHAPTER 4: AI AUTOENCODERS & BASELINES                                -->
-  <!-- ===================================================================== -->
-  <section class="chapter" id="autoencoders">
-    <div class="chapter-header">
-      <span class="chapter-tag">Capítulo 04 · AI Autoencoders & Explicabilidade</span>
-      <h2 class="chapter-title">O Gargalo Latente ($11 \to 4 \to 11$) e Por Que as Redes Neurais Vencem por +11,5 Horas</h2>
-      <p class="chapter-desc">
-        Comparamos sob protocolo idêntico (3 seeds independentes: <code>42, 123, 456</code>) três arquiteturas de Autoencoders Neurais (<strong>MLP, Conv1D, LSTM</strong>) contra dois algoritmos clássicos de mercado (<strong>PCA</strong> e <strong>Isolation Forest</strong>).
-      </p>
-    </div>
-
-    <div class="lab-grid">
-      <div class="theory-panel">
-        <div class="info-card">
-          <h3>🧠 Como Funciona a Detecção por Erro de Reconstrução?</h3>
-          <p>
-            Um <strong>Autoencoder</strong> possui duas metades simétricas separadas por um <strong>Espaço Latente estreito (Bottleneck de dimensão $d = 4$)</strong>:
-          </p>
-          <div class="formula-box">
-            $$\mathbf{z} = f_{\text{Encoder}}(\mathbf{x}) \in \mathbb{R}^4, \quad \hat{\mathbf{x}} = g_{\text{Decoder}}(\mathbf{z}) \in \mathbb{R}^{11}$$
-            $$\text{Score de Anomalia (MSE)} = \frac{1}{11}\sum_{j=1}^{11} (x_j - \hat{x}_j)^2$$
-          </div>
-          <p>
-            Como a rede é treinada <strong>apenas nos arquivos saudáveis (<code>0..400</code>)</strong> e forçada a comprimir 11 variáveis em apenas 4 números no gargalo com ativações não-lineares (<code>GELU</code>), ela aprende a <em>variedade curva (manifold)</em> exata das correlações normais do rolamento. Quando surge a microtrinca no arquivo <code>532</code>, o padrão de entrada foge dessa superfície aprendida, a reconstrução falha e o erro quadrático explode!
-          </p>
-        </div>
-
-        <div class="info-card">
-          <h3>🔍 Explicabilidade Física: Por que <code>b1_energy_high</code> (57%) e <code>b1_rms</code> (32%) dominam o 1º Alarme?</h3>
-          <p>
-            Uma vantagem decisiva dos Autoencoders é que o erro MSE pode ser decomposto exatamente feature a feature:
-          </p>
-          <div class="formula-box">
-            $$\text{Contribuição}(j) = 100\% \times \frac{(x_j - \hat{x}_j)^2}{\sum_{k=1}^{11} (x_k - \hat{x}_k)^2}$$
-          </div>
-          <p>
-            No instante exato do 1º alarme (<code>idx=532..535</code>), <strong><code>b1_energy_high</code> ($2.000\text{–}5.000\text{ Hz}$) responde por 53% a 59% do erro</strong>, seguida por <strong><code>b1_rms</code> (27% a 33%)</strong>, enquanto a banda direta <code>b1_energy_bpfo</code> ainda está em $+0,04\sigma$!
-          </p>
-          <p>
-            <strong>Por quê?</strong> Conforme demonstrado na literatura clássica de vibrações (Qiu et al., 2006; Randall & Antoni, 2011), os micro-impactos iniciais da esfera na fissura agem como marteladas curtíssimas que <strong>excitam primeiro a ressonância estrutural de alta frequência da carcaça ($2\text{–}5\text{ kHz}$)</strong>. A energia fundamental em $236,4\text{ Hz}$ na FFT direta só ganha amplitude bruta quando a trinca se alarga (após o arquivo <code>646</code>).
-          </p>
-        </div>
-      </div>
-
-      <!-- SIMULATOR 4: Interactive Neural Autoencoder Bottleneck & Model Comparator -->
-      <div class="sim-box">
-        <div class="sim-header">
-          <div class="sim-title">
-            <span class="status-dot" id="aeStatusDot"></span>
-            Simulador 04 · Rede Neural Interativa (11→4→11) & Explicabilidade por Feature
-          </div>
-          <span class="badge badge-cyan" id="aeAlarmBadge">Alarme em Idx 532 (74,83h RUL)</span>
-        </div>
-
-        <!-- Model Selector Pills -->
-        <div class="preset-pills" style="margin-top:0; margin-bottom:0.85rem;" id="modelSelectPills">
-          <button type="button" class="pill-btn active" data-model="mlp">⚡ MLP Autoencoder (L=1 · 1º Alarme Idx 532)</button>
-          <button type="button" class="pill-btn" data-model="lstm">🏆 LSTM Autoencoder (L=5 · Melhor Equilíbrio)</button>
-          <button type="button" class="pill-btn" data-model="conv1d">🌊 Conv1D Autoencoder (L=5 · ROC 1.000)</button>
-          <button type="button" class="pill-btn" data-model="pca">📐 PCA Linear (L=1 · Alarme Idx 601)</button>
-          <button type="button" class="pill-btn" data-model="if">🌲 Isolation Forest (L=1 · Alarme Idx 636)</button>
-        </div>
-
-        <div class="canvas-wrap">
-          <canvas id="aeCanvas" width="680" height="390"></canvas>
-        </div>
-
-        <div class="readout-strip">
-          <div class="readout-item">
-            <div class="r-label">1º Alarme Sustentado</div>
-            <div class="r-val" id="aeReadFirstAlarm" style="color:var(--accent-cyan);">Idx 532</div>
-          </div>
-          <div class="readout-item">
-            <div class="r-label">Antecedência (RUL)</div>
-            <div class="r-val" id="aeReadRul" style="color:var(--accent-green);">74.83 h</div>
-          </div>
-          <div class="readout-item">
-            <div class="r-label">Recall no Teste</div>
-            <div class="r-val" id="aeReadRecall">99.78%</div>
-          </div>
-          <div class="readout-item">
-            <div class="r-label">Falso Alarme (Val)</div>
-            <div class="r-val" id="aeReadFar">5.42%</div>
-          </div>
-          <div class="readout-item">
-            <div class="r-label">Spearman / ROC-AUC</div>
-            <div class="r-val" id="aeReadRoc">0.788 / 0.999</div>
-          </div>
-        </div>
-
-        <div class="controls-grid">
-          <div class="control-group">
-            <div class="control-label">
-              <span>Snapshot Inspecionado na Rede Neural</span>
-              <span class="control-val" id="valAeSnap">Idx 532 (1º Alarme MLP)</span>
+            <div class="formula-eq">
+              <span>MSE</span><span class="f-op">=</span>
+              <button type="button" class="f-term" data-info="Tira a média do erro nas 11 features do arquivo, produzindo 1 único número (score de anomalia) por snapshot.">1 / 11 · Σ</button>
+              <span>(</span>
+              <button type="button" class="f-term t-teal active" data-info="Valor real normalizado (Z-Score) que entrou no Autoencoder na feature j.">x_j</button>
+              <span class="f-op">−</span>
+              <button type="button" class="f-term t-indigo" data-info="Valor que o Decoder tentou reconstruir para a feature j usando apenas o que aprendeu no regime saudável.">x̂_j</button>
+              <button type="button" class="f-term t-vermilion" data-info="Elevar ao quadrado elimina sinais negativos e penaliza muito mais fortemente desvios grandes — fazendo anomalias explodirem no gráfico!"> )²</button>
             </div>
-            <input type="range" id="sliderAeSnap" min="0" max="19" step="1" value="7" />
+            <div class="formula-readout"><strong>x_j:</strong> Valor real normalizado (Z-Score) que entrou no Autoencoder na feature j.</div>
           </div>
-          <div class="control-group">
-            <div class="control-label">
-              <span>Multiplicador do Limiar (Calibração Val)</span>
-              <span class="control-val" id="valAeThresh">1.00× (Percentil 99)</span>
+
+          <ul class="bullet-list">
+            <li><span class="bullet-mark teal"></span><span><strong>Treino (150 épocas só em <span class="mono">0..400</span>):</strong> a cada passagem, os pesos se ajustam para reduzir o MSE no saudável — cai até <strong><span class="mono">0,1833</span></strong> no treino e <strong><span class="mono">0,2347</span></strong> na validação.</span></li>
+            <li><span class="bullet-mark vermilion"></span><span><strong>Limiar (<span class="mono">Threshold = 0,6977</span>):</strong> definido no <strong>Percentil 99 do treino saudável</strong> — sem jamais espiar o conjunto de teste!</span></li>
+            <li><span class="bullet-mark amber"></span><span><strong>Alarme Sustentado (5 arquivos = 50 min):</strong> só dispara alerta oficial após 5 snapshots seguidos acima do limiar, blindando contra ruídos isolados.</span></li>
+          </ul>
+        </div>
+
+        <div class="glossary-bar" data-glossary-group>
+          <div class="glossary-chips">
+            <button type="button" class="g-chip active" data-term="MSE" data-def="Mean Squared Error (Erro Quadrático Médio): média de (real − reconstruído)² nas 11 features. É o nosso score de anomalia."><strong>MSE</strong> Erro de reconstrução</button>
+            <button type="button" class="g-chip" data-term="Threshold (Percentil 99)" data-def="Linha de corte acima de 99% dos erros normais do treino saudável (0,6977). Acima dela, o arquivo é sinalizado como anômalo."><strong>Threshold</strong> Linha de corte</button>
+            <button type="button" class="g-chip" data-term="Alarme Sustentado" data-def="Exige 5 arquivos consecutivos (50 minutos) acima do limiar para confirmar falha real — elimina falsos alarmes de um pico isolado."><strong>Alarme Sustentado</strong> 5 seguidos</button>
+            <button type="button" class="g-chip" data-term="AdamW e Taxa de Aprendizado (LR)" data-def="AdamW é o algoritmo otimizador que ajusta os pesos da rede a cada época; LR = 0,001 é o tamanho pequeno de cada ajuste para o treino convergir sem oscilar."><strong>AdamW / LR</strong> Ajuste dos pesos</button>
+          </div>
+          <div class="glossary-def"><strong>MSE:</strong> Mean Squared Error (Erro Quadrático Médio) — média de (real − reconstruído)² nas 11 features. É o nosso score de anomalia.</div>
+        </div>
+      </div>
+
+      <div class="col-visual">
+        <div class="lab-plate">
+          <div class="plate-header">
+            <h2 class="plate-title">Curva Real de Aprendizado (150 Épocas · Apenas Saudável)</h2>
+            <span class="tag tag-teal">MSE FINAL: 0,1833 (TREINO)</span>
+          </div>
+          <div class="chart-mount" id="chartSlide13"></div>
+          <div class="plate-caption">
+            <span>OTIMIZADOR: ADAMW (LR = 0.001) · SEED 42 · ZERO OVERFITTING NA VALIDAÇÃO</span>
+            <span>LIMIAR P99 = 0,6977</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SLIDE 14: KDD 5 — PROVA VISUAL: ORIGINAL vs. RECONSTRUÍDO           -->
+    <!-- =================================================================== -->
+    <section class="slide" data-slide="14" data-stage="avaliacao" data-title="A Prova Visual: Entrada Real (x) vs. Reconstrução (x̂)">
+      <div class="col-theory">
+        <div>
+          <h1 class="slide-heading">A prova visual: entrada real (x) vs. reconstrução (x̂)</h1>
+          <p class="slide-lead">
+            Alterne nos 3 botões ao lado para enxergar exatamente o que o Autoencoder faz quando recebe um arquivo saudável, o instante do 1º alarme e uma falha severa:
+          </p>
+          <ul class="bullet-list" id="snapStoryList">
+            <li><span class="bullet-mark teal"></span><span><strong>Saudável (<span class="mono">idx 100</span>):</strong> as barras reais e reconstruídas ficam próximas → <span class="mono">MSE = 0,12</span> (muito abaixo do limiar <span class="mono">0,6977</span>).</span></li>
+            <li><span class="bullet-mark amber"></span><span><strong>1º Alarme (<span class="mono">idx 532</span>):</strong> <span class="mono">e_high (+5,84σ)</span> e <span class="mono">rms (+4,70σ)</span> fogem do padrão aprendido; o Decoder não acompanha → <span class="mono">MSE</span> cruza o limiar!</span></li>
+            <li><span class="bullet-mark vermilion"></span><span><strong>Falha Severa (<span class="mono">idx 950</span>):</strong> o Autoencoder tenta puxar tudo de volta para o mundo saudável que conhece, criando um abismo entre <span class="mono">x</span> e <span class="mono">x̂</span>!</span></li>
+          </ul>
+          <div class="kpi-row" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="kpi-cell"><div class="k-num" id="s14SnapIdx">Idx 100</div><div class="k-lbl">Snapshot selecionado</div></div>
+            <div class="kpi-cell"><div class="k-num" id="s14SnapMse">0,12</div><div class="k-lbl">Erro MSE calculado</div></div>
+            <div class="kpi-cell"><div class="k-num" id="s14SnapVerdict" style="color:var(--teal);">NORMAL</div><div class="k-lbl">vs. Limiar 0,6977</div></div>
+          </div>
+        </div>
+
+        <div class="glossary-bar" data-glossary-group>
+          <div class="glossary-chips">
+            <button type="button" class="g-chip active" data-term="Reconstrução (x̂)" data-def="O que o Autoencoder 'acha' que o sinal deveria ser, baseado apenas no que aprendeu nos 401 arquivos saudáveis. Quanto maior o abismo até x, maior a anomalia."><strong>Reconstrução (x̂)</strong> Expectativa saudável</button>
+          </div>
+          <div class="glossary-def"><strong>Reconstrução (x̂):</strong> O que o Autoencoder "acha" que o sinal deveria ser, baseado apenas no que aprendeu nos 401 arquivos saudáveis. Quanto maior o abismo até x, maior a anomalia.</div>
+        </div>
+      </div>
+
+      <div class="col-visual">
+        <div class="lab-plate">
+          <div class="plate-header">
+            <h2 class="plate-title">Comparação Barra a Barra nas 11 Features (Z-Score)</h2>
+            <div class="plate-controls">
+              <button type="button" class="ctrl-btn btn-teal active" data-snap="100">Saudável (100)</button>
+              <button type="button" class="ctrl-btn" data-snap="532">1º Alarme (532)</button>
+              <button type="button" class="ctrl-btn btn-alert" data-snap="950">Falha (950)</button>
             </div>
-            <input type="range" id="sliderAeThresh" min="0.5" max="2.5" step="0.05" value="1.0" />
+          </div>
+          <div class="chart-mount" id="chartSlide14"></div>
+          <div class="plate-caption">
+            <span id="s14LegendCap">AZUL ESCURO: REAL MEDIDO (x) · VERDE-ÁGUA: RECONSTRUÍDO PELA IA (x̂)</span>
+            <span>SAÍDAS REAIS DO PYTORCH MLP (SEED 42)</span>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Consolidated Benchmark Table from docs/baseline_comparison.md -->
-    <div class="info-card" style="margin-top:1rem;">
-      <h3>🏆 Tabela Comparativa Consolidada — 3 Seeds Independentes (<code>42, 123, 456</code>) no Set 2</h3>
-      <p>
-        Todos os modelos foram avaliados sob o mesmo protocolo experimental rigoroso (alarme sustentado = 3 janelas consecutivas acima do percentil 99 do treino):
-      </p>
-      <div class="data-table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Métrica</th>
-              <th>PCA (Linear, L=1)</th>
-              <th>Isolation Forest (L=1)</th>
-              <th>MLP Autoencoder (L=1)</th>
-              <th>Conv1D Autoencoder (L=5)</th>
-              <th>LSTM Autoencoder (L=5)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>1º Alarme Sustentado (<code>idx</code>)</strong></td>
-              <td>601,0 ± 0,0</td>
-              <td>636,0 ± 14,1</td>
-              <td><span class="badge badge-cyan">532,0 ± 0,0</span></td>
-              <td>535,0 ± 0,0 <em>(1ª jan.)</em></td>
-              <td><span class="badge badge-green">535,0 ± 0,0 (1ª jan.)</span></td>
-            </tr>
-            <tr>
-              <td><strong>RUL no 1º Alarme (Antecedência)</strong></td>
-              <td>63,33 ± 0,00 h</td>
-              <td>57,50 ± 2,36 h</td>
-              <td><strong>74,83 ± 0,00 h (449 arq.)</strong></td>
-              <td>74,33 ± 0,00 h (446 arq.)</td>
-              <td><strong>74,33 ± 0,00 h (446 arq.)</strong></td>
-            </tr>
-            <tr>
-              <td><strong>Recall na Degradação (<code>test</code>)</strong></td>
-              <td>86,25% ± 0,00%</td>
-              <td>79,08% ± 1,50%</td>
-              <td><strong>99,78% ± 0,00%</strong></td>
-              <td><strong>100,0% ± 0,0%</strong></td>
-              <td><strong>100,0% ± 0,0%</strong></td>
-            </tr>
-            <tr>
-              <td><strong>Taxa de Falso Alarme (<code>val</code>)</strong></td>
-              <td><strong>1,25% ± 0,00%</strong></td>
-              <td>2,08% ± 0,59%</td>
-              <td>5,42% ± 1,56%</td>
-              <td><span class="badge badge-amber">22,80% ± 1,24%</span></td>
-              <td><strong>3,51% ± 2,24%</strong></td>
-            </tr>
-            <tr>
-              <td><strong>ROC-AUC (Val vs Teste)</strong></td>
-              <td>0,9838 ± 0,0000</td>
-              <td>0,9839 ± 0,0016</td>
-              <td><strong>0,9989 ± 0,0005</strong></td>
-              <td><strong>1,0000 ± 0,0000</strong></td>
-              <td><strong>1,0000 ± 0,0000</strong></td>
-            </tr>
-            <tr>
-              <td><strong>Monotonicidade RUL (Spearman)</strong></td>
-              <td>0,8291 ± 0,0000</td>
-              <td><strong>0,9001 ± 0,0104</strong></td>
-              <td>0,7877 ± 0,0218</td>
-              <td>0,8020 ± 0,0060</td>
-              <td><strong>0,8598 ± 0,0010</strong></td>
-            </tr>
-            <tr>
-              <td><strong>Top Features no 1º Alarme</strong></td>
-              <td><code>rms</code> (35%), <code>high</code> (27%)</td>
-              <td><code>kurtosis</code> (18.5%), <code>rms</code> (18.5%)</td>
-              <td><code>high</code> (57.4%), <code>rms</code> (32.1%)</td>
-              <td><code>high</code> (59.3%), <code>rms</code> (27.6%)</td>
-              <td><code>high</code> (53.1%), <code>rms</code> (33.0%)</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+    <!-- =================================================================== -->
+    <!-- SLIDE 15: KDD 5 — LINHA DO TEMPO (RUL, HEALING & AUDITORIA OFFLINE) -->
+    <!-- =================================================================== -->
+    <section class="slide" data-slide="15" data-stage="avaliacao" data-title="Linha do Tempo: 74,83h de RUL, Healing e Métricas">
+      <div class="col-theory">
+        <div>
+          <h1 class="slide-heading">74,83h de antecedência (RUL), Healing e como avaliar</h1>
+          <div class="kpi-row">
+            <div class="kpi-cell"><div class="k-num" style="color:var(--vermilion);">Idx 532</div><div class="k-lbl">1º Alarme Sustentado</div></div>
+            <div class="kpi-cell"><div class="k-num" style="color:var(--teal);">74,83 h</div><div class="k-lbl">RUL (>3 dias antes)</div></div>
+            <div class="kpi-cell"><div class="k-num">0 / 3</div><div class="k-lbl">Falsos alarmes sust.</div></div>
+            <div class="kpi-cell"><div class="k-num">99,78%</div><div class="k-lbl">Recall (auditoria)</div></div>
+          </div>
+          <ul class="bullet-list">
+            <li><span class="bullet-mark vermilion"></span><span><strong>Precisão cirúrgica (Idx 532):</strong> bate exatamente com o início físico da microtrinca documentado por Qiu et al. (2006) — <strong>449 arquivos (74,83 horas)</strong> antes da quebra em <span class="mono">981</span>!</span></li>
+            <li><span class="bullet-mark amber"></span><span><strong>Fenômeno de <em>Healing</em> (<span class="mono">750..880</span>):</strong> após o pico de abertura da trinca em <span class="mono">705</span>, os rolos "lixam" temporariamente as bordas ásperas e o erro recua — mas <strong>continua acima do limiar</strong> até o colapso final!</span></li>
+            <li><span class="bullet-mark indigo"></span><span><strong>Nota metodológica (Recall e ROC-AUC em Não Supervisionado):</strong> o treino foi <strong>100% não supervisionado</strong> (zero rótulos). Usamos <span class="mono">Recall = 99,78%</span> (450/451) e <span class="mono">ROC-AUC = 0,9989</span> apenas na <strong>auditoria offline</strong> para provar que o alarme não "apagou" nem durante o <em>Healing</em>.</span></li>
+          </ul>
+        </div>
 
-  <!-- Glossary Modal -->
-  <div class="modal-backdrop" id="glossaryModal">
-    <div class="modal-content">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:0.85rem;">
-        <h3>📖 Glossário Técnico Completo (Mecânica, Sinais, PHM e IA)</h3>
-        <button class="btn-outline" id="btnCloseGlossary" type="button">✕ Fechar</button>
-      </div>
-      <div class="glossary-grid">
-        <div class="glossary-item">
-          <h4>Autoencoder</h4>
-          <p>Rede neural não-supervisionada composta por Encoder, Gargalo Latente ($d \ll D$) e Decoder, treinada para reconstruir sua própria entrada saudável ($\hat{x} \approx x$).</p>
-        </div>
-        <div class="glossary-item">
-          <h4>Espaço Latente (Bottleneck)</h4>
-          <p>Camada estreita central (4 neurônios neste projeto) que força a rede a reter apenas as correlações essenciais do regime saudável, impedindo que ela memorize anomalias.</p>
-        </div>
-        <div class="glossary-item">
-          <h4>BPFO (236,4 Hz)</h4>
-          <p><em>Ball Pass Frequency Outer Race</em>: taxa de repetição de impactos por segundo quando os 16 elementos rolantes passam por uma fissura na pista externa fixa a 2.000 RPM.</p>
-        </div>
-        <div class="glossary-item">
-          <h4>BPFI (296,9 Hz) & 2×BSF (278,4 Hz)</h4>
-          <p>Frequências cinemáticas teóricas de impacto para defeito na pista interna giratória (BPFI) e no próprio elemento rolante (BSF).</p>
-        </div>
-        <div class="glossary-item">
-          <h4>RMS (Valor Eficaz)</h4>
-          <p>Raiz quadrada da média dos quadrados do sinal. Quantifica a energia global contínua da vibração; cresce fortemente em estágios intermediários e severos.</p>
-        </div>
-        <div class="glossary-item">
-          <h4>Curtose (Kurtosis)</h4>
-          <p>Momento estatístico de 4ª ordem que mede o peso das caudas (impulsividade). Uma gaussiana pura tem curtose 3,0; micro-impactos de trinca elevam a curtose rapidamente.</p>
-        </div>
-        <div class="glossary-item">
-          <h4>Fator de Crista (Crest Factor)</h4>
-          <p>Razão entre o pico absoluto máximo e o RMS ($\text{Peak}/\text{RMS}$). Detecta impactos isolados antes de a energia média (RMS) subir.</p>
-        </div>
-        <div class="glossary-item">
-          <h4>FFT (Fast Fourier Transform)</h4>
-          <p>Algoritmo que decompõe o sinal do domínio do tempo para o domínio da frequência, revelando em quais bandas espectrais a energia vibratória se concentra.</p>
-        </div>
-        <div class="glossary-item">
-          <h4>Run-to-Failure & RUL</h4>
-          <p>Ensaio em que o rolamento opera até quebrar naturalmente. RUL (<em>Remaining Useful Life</em>) é o tempo restante do instante do alarme até o colapso físico.</p>
-        </div>
-        <div class="glossary-item">
-          <h4>Healing (Alisamento Mecânico)</h4>
-          <p>Fenômeno real em que a passagem contínua dos rolos arredonda e polir temporariamente as bordas ásperas de uma trinca recém-aberta (arquivos 750 a 880), reduzindo momentaneamente o erro.</p>
-        </div>
-        <div class="glossary-item">
-          <h4>Data Leakage (Vazamento de Dados)</h4>
-          <p>Contaminação metodológica causada por usar informações do futuro ou da degradação durante o ajuste do <code>StandardScaler</code> ou treinamento do modelo.</p>
-        </div>
-        <div class="glossary-item">
-          <h4>Alarme Sustentado</h4>
-          <p>Regra operacional em que o alarme definitivo só é disparado quando $N = 3$ arquivos consecutivos ultrapassam o limiar, evitando falsos positivos por picos isolados.</p>
+        <div class="glossary-bar" data-glossary-group>
+          <div class="glossary-chips">
+            <button type="button" class="g-chip active" data-term="RUL" data-def="Remaining Useful Life (Vida Útil Restante): horas de operação disponíveis entre o 1º alarme sustentado e o colapso — a métrica mais valiosa em manutenção preditiva."><strong>RUL</strong> 74,83h de aviso</button>
+            <button type="button" class="g-chip" data-term="Healing" data-def="Alisamento mecânico temporário (arquivos 750–880): a passagem repetida dos rolos arredonda as bordas da trinca recém-aberta antes do lascamento severo."><strong>Healing</strong> Alisamento (750–880)</button>
+            <button type="button" class="g-chip" data-term="Recall e ROC-AUC" data-def="Métricas de auditoria offline (nunca usadas no treino): Recall = % da fase de falha sinalizada; ROC-AUC = separação global (0 a 1) entre erro saudável e anômalo."><strong>Recall / ROC-AUC</strong> Auditoria offline</button>
+          </div>
+          <div class="glossary-def"><strong>RUL:</strong> Remaining Useful Life (Vida Útil Restante) — horas de operação disponíveis entre o 1º alarme sustentado e o colapso; é a métrica principal em PHM.</div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <footer>
-    <div>
-      <strong>Projeto Autoencoder NASA IMS Bearings</strong> · Pesquisa em PHM & Aprendizado Profundo Não-Supervisionado
+      <div class="col-visual">
+        <div class="lab-plate">
+          <div class="plate-header">
+            <h2 class="plate-title">Erro de Reconstrução (MSE · 163,8h)</h2>
+            <span class="tag tag-teal">ROC-AUC: 0,9989</span>
+          </div>
+          <div class="chart-mount" id="chartSlide15"></div>
+          <div class="plate-caption">
+            <span>LINHA TRACEJADA: LIMIAR P99 (0,6977) · FAIXA ÂMBAR: HEALING (750–880)</span>
+            <span>RECALL: 450 / 451 ARQUIVOS DE DEGRADAÇÃO</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SLIDE 16: KDD 5 — EXPLICABILIDADE FÍSICA NO ARQUIVO 532             -->
+    <!-- =================================================================== -->
+    <section class="slide" data-slide="16" data-stage="avaliacao" data-title="Explicabilidade Física: Por Que o Alarme Disparou em 532?">
+      <div class="col-theory">
+        <div>
+          <h1 class="slide-heading">Explicabilidade física: por que o alarme disparou em 532?</h1>
+          <p class="slide-lead">
+            O Autoencoder <strong>não é uma caixa-preta</strong>: como o erro é a soma dos quadrados de cada variável, sabemos a fatia exata de responsabilidade de cada feature no instante do 1º alarme:
+          </p>
+          <div class="formula-interactive" data-formula="contrib">
+            <div class="formula-hint">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              DECOMPOSIÇÃO EXATA DO ERRO NO ARQUIVO 532
+            </div>
+            <div class="formula-eq">
+              <span>Contrib(j)</span><span class="f-op">=</span>
+              <button type="button" class="f-term t-vermilion active" data-info="Erro quadrático individual da feature j no arquivo 532. Em b1_energy_high, esse valor sozinho gera ~58% de todo o erro!">(x_j − x̂_j)²</button>
+              <span class="f-op">/</span>
+              <button type="button" class="f-term" data-info="Soma dos erros quadráticos de todas as 11 features no mesmo snapshot — garante que todas as barras somem exatamente 100%.">Σ (x_k − x̂_k)²</button>
+              <span class="f-op">× 100%</span>
+            </div>
+            <div class="formula-readout"><strong>(x_j − x̂_j)²:</strong> Erro quadrático individual da feature j no arquivo 532. Em b1_energy_high, esse valor sozinho gera ~58% de todo o erro!</div>
+          </div>
+          <p class="slide-lead" style="margin-bottom:0;">
+            <strong>Descoberta física:</strong> <span class="mono">FFT High (2–5 kHz)</span> + <span class="mono">RMS</span> explicam <strong>~84%–89% do 1º alarme</strong>, antes mesmo da banda direta <span class="mono">BPFO (236 Hz)</span> disparar! Por quê? Micro-impactos iniciais agem como "marteladas curtíssimas" que excitam primeiro a <strong>ressonância aguda da carcaça (2–5 kHz)</strong>.
+          </p>
+        </div>
+
+        <div class="glossary-bar" data-glossary-group>
+          <div class="glossary-chips">
+            <button type="button" class="g-chip active" data-term="Ressonância Alta Freq. (2–5 kHz)" data-def="Quando um rolo bate numa microtrinca inicial, o choque rápido faz o metal do mancal 'tocar como um sino' em frequências agudas antes de o ritmo de 236 Hz dominar a FFT."><strong>Ressonância (2–5 kHz)</strong> "Sino" da carcaça</button>
+          </div>
+          <div class="glossary-def"><strong>Ressonância (2–5 kHz):</strong> Quando um rolo bate numa microtrinca inicial, o choque rápido faz o metal do mancal "tocar como um sino" em frequências agudas antes de o ritmo de 236 Hz dominar a FFT.</div>
+        </div>
+      </div>
+
+      <div class="col-visual">
+        <div class="lab-plate">
+          <div class="plate-header">
+            <h2 class="plate-title">Contribuição de Cada Feature no 1º Alarme (Idx 532)</h2>
+            <span class="tag tag-vermilion">TOP 2 = ~84% DO ERRO</span>
+          </div>
+          <div class="chart-mount" id="chartSlide16"></div>
+          <div class="plate-caption">
+            <span>DECOMPOSIÇÃO EXATA DO MSE DO MLP AUTOENCODER EM IDX 532</span>
+            <span>SOMA DAS 11 BARRAS = 100%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SLIDE 17: KDD 6 — BENCHMARK DE CONTEXTO (MLP vs. OUTROS MODELOS)    -->
+    <!-- =================================================================== -->
+    <section class="slide" data-slide="17" data-stage="avaliacao" data-title="Contexto Final: Nosso Baseline Simples vs. Outros Modelos">
+      <div class="col-theory">
+        <div>
+          <h1 class="slide-heading">Contexto: nosso baseline simples vs. outros modelos</h1>
+          <p class="slide-lead">
+            Sob o mesmo protocolo temporal e média de <strong>3 seeds (<span class="mono">42, 123, 456</span>)</strong>, testamos se o nosso <strong>MLP Autoencoder baseline</strong> (<span class="mono">1.967</span> parâmetros) realmente compensava frente a modelos clássicos e redes mais complexas:
+          </p>
+          <table class="spec-table">
+            <thead>
+              <tr><th>Modelo</th><th>1º Alarme</th><th>RUL (Horas)</th><th>ROC-AUC</th></tr>
+            </thead>
+            <tbody>
+              <tr class="row-highlight">
+                <td>MLP Autoencoder (Baseline)</td>
+                <td class="mono">532</td>
+                <td class="mono">74,83 h</td>
+                <td class="mono">0,999</td>
+              </tr>
+              <tr>
+                <td>Deep SVDD / DIF (DeepOD)</td>
+                <td class="mono">532</td>
+                <td class="mono">74,83 h</td>
+                <td class="mono">0,998–0,999</td>
+              </tr>
+              <tr>
+                <td>LSTM / Conv1D / TranAD (L=5)</td>
+                <td class="mono">535 (1ª jan.)</td>
+                <td class="mono">74,33 h</td>
+                <td class="mono">1,000</td>
+              </tr>
+              <tr>
+                <td>PCA (Linear Clássico)</td>
+                <td class="mono">601</td>
+                <td class="mono">63,33 h</td>
+                <td class="mono">0,984</td>
+              </tr>
+              <tr>
+                <td>Isolation Forest (Árvores)</td>
+                <td class="mono">636</td>
+                <td class="mono">57,50 h</td>
+                <td class="mono">0,984</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="slide-lead" style="margin-bottom:0; font-size:0.96rem;">
+            <strong>Conclusão:</strong> a compressão não-linear do MLP vence o PCA em <strong>+11,5 horas</strong> e o Isolation Forest em <strong>+17,3 horas</strong> — e empata em antecedência com modelos estado da arte muito mais pesados!
+          </p>
+        </div>
+
+        <div class="glossary-bar" data-glossary-group>
+          <div class="glossary-chips">
+            <button type="button" class="g-chip active" data-term="PCA vs. Autoencoder" data-def="O PCA só comprime dados em planos retos (linear). O Autoencoder com GELU dobra o espaço em curvas, ajustando-se bem melhor ao regime saudável."><strong>PCA</strong> Linear clássico</button>
+            <button type="button" class="g-chip" data-term="Isolation Forest" data-def="Algoritmo clássico de árvores aleatórias que mede quão fácil é isolar um ponto raro com poucos cortes — não usa rede neural."><strong>Isolation Forest</strong> Árvores</button>
+            <button type="button" class="g-chip" data-term="LSTM / Conv1D (L=5)" data-def="Variações sequenciais de Autoencoder que analisam 5 arquivos consecutivos (50 min) juntos em vez de 1 arquivo isolado."><strong>LSTM / Conv1D</strong> Janela L=5</button>
+            <button type="button" class="g-chip" data-term="DeepOD (Deep SVDD / DIF / TranAD)" data-def="Biblioteca de modelos modernos de detecção profunda de anomalias usados aqui só como régua de comparação para validar nosso baseline."><strong>DeepOD</strong> Modelos avançados</button>
+            <button type="button" class="g-chip" data-term="3 Seeds" data-def="Repetir o treino com 3 sementes aleatórias diferentes (42, 123, 456) para provar que o resultado não foi golpe de sorte."><strong>3 Seeds</strong> Reprodutibilidade</button>
+          </div>
+          <div class="glossary-def"><strong>PCA vs. Autoencoder:</strong> O PCA só comprime dados em planos retos (linear). O Autoencoder com GELU dobra o espaço em curvas, ajustando-se bem melhor ao regime saudável.</div>
+        </div>
+      </div>
+
+      <div class="col-visual">
+        <div class="lab-plate">
+          <div class="plate-header">
+            <h2 class="plate-title">Antecedência de Detecção (RUL em Horas · Maior = Melhor)</h2>
+            <span class="tag tag-teal">+11,5h A +17,3h SOBRE CLÁSSICOS</span>
+          </div>
+          <div class="chart-mount" id="chartSlide17"></div>
+          <div class="plate-caption">
+            <span>MÉDIA DE 3 SEEDS INDEPENDENTES (42, 123, 456) NO SET 2</span>
+            <span>ALVO FÍSICO DA LITERATURA: IDX 532 (74,83h)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SLIDE 18: SÍNTESE & 4 LIÇÕES PARA LEVAR DA DISCIPLINA               -->
+    <!-- =================================================================== -->
+    <section class="slide full-plate" data-slide="18" data-stage="avaliacao" data-title="Síntese: 4 Lições para Levar da Disciplina">
+      <div class="full-plate-inner">
+        <div>
+          <h1 class="slide-heading">4 lições práticas de Aprendizado Não Supervisionado</h1>
+          <p class="slide-lead">
+            Independente da área — indústria, fraude financeira, saúde ou cibersegurança — a lógica que vimos hoje no fluxo KDD se aplica a qualquer problema de detecção de anomalias:
+          </p>
+
+          <div class="takeaway-grid">
+            <div class="takeaway-cell">
+              <h2>1. Aprender só o "normal" funciona</h2>
+              <p>O gargalo latente de 4 números impediu o Autoencoder de decorar a entrada, fazendo a rede estranhar automaticamente uma falha jamais vista durante o treino.</p>
+            </div>
+            <div class="takeaway-cell">
+              <h2>2. Conhecer o dado vence força bruta</h2>
+              <p>Transformar 20.480 medições em 11 features físicas (Tempo + FFT) e padronizar por sensor (Z-Score) fez um MLP simples de 1.967 parâmetros empatar com arquiteturas pesadas.</p>
+            </div>
+            <div class="takeaway-cell">
+              <h2>3. Rigor no KDD evita ilusões</h2>
+              <p>Remover o motor desligado (982–983), dividir no tempo sem embaralhar e ajustar o scaler só no treino eliminam o <em>Data Leakage</em> e garantem resultados reais.</p>
+            </div>
+            <div class="takeaway-cell">
+              <h2>4. IA não precisa ser caixa-preta</h2>
+              <p>Decompor o MSE feature a feature explicou fisicamente o alarme em <span class="mono">idx 532</span> (ressonância de 2–5 kHz + RMS), conectando a IA à engenharia mecânica.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glossary-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+          <div>
+            <strong class="mono" style="color:var(--ink);">REPOSITÓRIO &amp; MATERIAL COMPLETO:</strong>
+            <span style="margin-left:8px; color:var(--ink-secondary);">
+              <a href="https://github.com/Luan-bs/Autoencoder-Bearing-Anomaly-Detection" target="_blank" rel="noopener noreferrer" style="color:var(--teal); font-weight:700;">GitHub (Código, Notebooks &amp; Docs)</a> ·
+              <span class="mono" style="font-size:12px;">luan-bs.github.io/Autoencoder-Bearing-Anomaly-Detection/</span>
+            </span>
+          </div>
+          <span class="tag tag-ink">OBRIGADO · PERGUNTAS?</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION FOOTER -->
+  <footer class="deck-footer" role="contentinfo">
+    <div class="footer-meta">
+      Aprendizado Não Supervisionado · Faculdade Biopark · Fluxo KDD
     </div>
-    <div>
-      Dados Canônicos: NASA Ames / University of Cincinnati IMS · Qiu et al. (2006)
+    <div class="footer-nav">
+      <button type="button" class="nav-btn" id="btnOverview" title="Ver grade com todos os 18 slides (Tecla G)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Índice (G)
+      </button>
+      <button type="button" class="nav-btn" id="btnFullscreen" title="Tela cheia (Tecla F)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        Tela Cheia (F)
+      </button>
+      <button type="button" class="nav-btn" id="btnPrev" disabled title="Slide anterior (←)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        Anterior
+      </button>
+      <button type="button" class="nav-btn" id="btnNext" title="Próximo slide (→)">
+        Próximo
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
     </div>
   </footer>
 
-  <script src="assets/telemetry_data.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
-  <script src="app.js"></script>
+</div>
+
+<!-- SLIDE OVERVIEW DRAWER (Press G) -->
+<div class="overview-overlay" id="overviewOverlay" role="dialog" aria-modal="true" aria-label="Índice dos 18 slides">
+  <div class="overview-header">
+    <h2>Índice Completo da Apresentação (18 Slides · Fluxo KDD)</h2>
+    <button type="button" class="nav-btn" id="btnCloseOverview">Fechar (Esc)</button>
+  </div>
+  <div class="overview-grid" id="overviewGrid"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script src="assets/slides_data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
-

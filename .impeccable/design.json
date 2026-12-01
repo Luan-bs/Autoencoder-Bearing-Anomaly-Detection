@@ -1,0 +1,448 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T00:07:30Z",
+  "title": "Design System: NASA IMS Bearings — Prancha de Engenharia & Laboratório",
+  "extensions": {
+    "colorMeta": {
+      "prussian-ink": {
+        "role": "primary",
+        "displayName": "Prussian Ink",
+        "canonical": "oklch(28.0% 0.059 246)",
+        "tonalRamp": [
+          "oklch(16% 0.036 246)",
+          "oklch(24% 0.052 246)",
+          "oklch(34% 0.064 246)",
+          "oklch(45% 0.062 246)",
+          "oklch(58% 0.050 246)",
+          "oklch(72% 0.034 246)",
+          "oklch(85% 0.018 246)",
+          "oklch(95% 0.007 246)"
+        ]
+      },
+      "signal-vermilion": {
+        "role": "primary",
+        "displayName": "Signal Vermilion",
+        "canonical": "oklch(49.5% 0.168 27)",
+        "tonalRamp": [
+          "oklch(18% 0.062 27)",
+          "oklch(29% 0.105 27)",
+          "oklch(41% 0.148 27)",
+          "oklch(52% 0.172 27)",
+          "oklch(64% 0.150 27)",
+          "oklch(76% 0.105 27)",
+          "oklch(88% 0.048 27)",
+          "oklch(96% 0.014 27)"
+        ]
+      },
+      "vermilion-wash": {
+        "role": "primary",
+        "displayName": "Vermilion Wash",
+        "canonical": "oklch(95.3% 0.019 27)",
+        "tonalRamp": [
+          "oklch(18% 0.030 27)",
+          "oklch(30% 0.045 27)",
+          "oklch(44% 0.052 27)",
+          "oklch(58% 0.048 27)",
+          "oklch(72% 0.038 27)",
+          "oklch(84% 0.028 27)",
+          "oklch(92% 0.020 27)",
+          "oklch(97% 0.009 27)"
+        ]
+      },
+      "calibrated-teal": {
+        "role": "secondary",
+        "displayName": "Calibrated Teal",
+        "canonical": "oklch(47.8% 0.090 183)",
+        "tonalRamp": [
+          "oklch(17% 0.038 183)",
+          "oklch(28% 0.062 183)",
+          "oklch(39% 0.082 183)",
+          "oklch(50% 0.092 183)",
+          "oklch(63% 0.082 183)",
+          "oklch(76% 0.058 183)",
+          "oklch(88% 0.030 183)",
+          "oklch(96% 0.011 183)"
+        ]
+      },
+      "teal-wash": {
+        "role": "secondary",
+        "displayName": "Teal Wash",
+        "canonical": "oklch(95.0% 0.020 183)",
+        "tonalRamp": [
+          "oklch(18% 0.024 183)",
+          "oklch(30% 0.036 183)",
+          "oklch(44% 0.044 183)",
+          "oklch(58% 0.042 183)",
+          "oklch(72% 0.034 183)",
+          "oklch(84% 0.026 183)",
+          "oklch(92% 0.020 183)",
+          "oklch(97% 0.009 183)"
+        ]
+      },
+      "healing-amber": {
+        "role": "tertiary",
+        "displayName": "Healing Amber",
+        "canonical": "oklch(50.2% 0.125 60)",
+        "tonalRamp": [
+          "oklch(18% 0.046 60)",
+          "oklch(29% 0.080 60)",
+          "oklch(41% 0.110 60)",
+          "oklch(53% 0.128 60)",
+          "oklch(66% 0.115 60)",
+          "oklch(78% 0.084 60)",
+          "oklch(89% 0.044 60)",
+          "oklch(96% 0.015 60)"
+        ]
+      },
+      "amber-wash": {
+        "role": "tertiary",
+        "displayName": "Amber Wash",
+        "canonical": "oklch(96.4% 0.022 72)",
+        "tonalRamp": [
+          "oklch(18% 0.025 72)",
+          "oklch(30% 0.038 72)",
+          "oklch(44% 0.046 72)",
+          "oklch(58% 0.044 72)",
+          "oklch(72% 0.036 72)",
+          "oklch(84% 0.028 72)",
+          "oklch(92% 0.022 72)",
+          "oklch(97% 0.010 72)"
+        ]
+      },
+      "latent-indigo": {
+        "role": "tertiary",
+        "displayName": "Latent Indigo",
+        "canonical": "oklch(43.2% 0.135 270)",
+        "tonalRamp": [
+          "oklch(17% 0.055 270)",
+          "oklch(28% 0.095 270)",
+          "oklch(40% 0.130 270)",
+          "oklch(52% 0.142 270)",
+          "oklch(64% 0.120 270)",
+          "oklch(77% 0.082 270)",
+          "oklch(89% 0.038 270)",
+          "oklch(96% 0.014 270)"
+        ]
+      },
+      "indigo-wash": {
+        "role": "tertiary",
+        "displayName": "Indigo Wash",
+        "canonical": "oklch(95.0% 0.018 270)",
+        "tonalRamp": [
+          "oklch(18% 0.024 270)",
+          "oklch(30% 0.036 270)",
+          "oklch(44% 0.042 270)",
+          "oklch(58% 0.040 270)",
+          "oklch(72% 0.032 270)",
+          "oklch(84% 0.024 270)",
+          "oklch(92% 0.018 270)",
+          "oklch(97% 0.008 270)"
+        ]
+      },
+      "drafting-vellum": {
+        "role": "neutral",
+        "displayName": "Drafting Vellum",
+        "canonical": "oklch(96.8% 0.004 240)",
+        "tonalRamp": [
+          "oklch(16% 0.008 240)",
+          "oklch(28% 0.010 240)",
+          "oklch(42% 0.011 240)",
+          "oklch(56% 0.010 240)",
+          "oklch(70% 0.009 240)",
+          "oklch(82% 0.007 240)",
+          "oklch(91% 0.005 240)",
+          "oklch(97% 0.003 240)"
+        ]
+      },
+      "recessed-blueprint": {
+        "role": "neutral",
+        "displayName": "Recessed Blueprint",
+        "canonical": "oklch(94.6% 0.010 242)",
+        "tonalRamp": [
+          "oklch(16% 0.012 242)",
+          "oklch(28% 0.016 242)",
+          "oklch(42% 0.018 242)",
+          "oklch(56% 0.016 242)",
+          "oklch(70% 0.014 242)",
+          "oklch(82% 0.012 242)",
+          "oklch(91% 0.010 242)",
+          "oklch(97% 0.005 242)"
+        ]
+      },
+      "lab-plate-white": {
+        "role": "neutral",
+        "displayName": "Lab Plate White",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(28% 0 0)",
+          "oklch(42% 0 0)",
+          "oklch(56% 0 0)",
+          "oklch(70% 0 0)",
+          "oklch(82% 0 0)",
+          "oklch(92% 0 0)",
+          "oklch(100% 0 0)"
+        ]
+      },
+      "slate-ink": {
+        "role": "neutral",
+        "displayName": "Slate Ink",
+        "canonical": "oklch(37.2% 0.056 245)",
+        "tonalRamp": [
+          "oklch(16% 0.032 245)",
+          "oklch(26% 0.048 245)",
+          "oklch(37% 0.056 245)",
+          "oklch(49% 0.054 245)",
+          "oklch(62% 0.044 245)",
+          "oklch(75% 0.030 245)",
+          "oklch(87% 0.016 245)",
+          "oklch(96% 0.006 245)"
+        ]
+      },
+      "graphite-muted": {
+        "role": "neutral",
+        "displayName": "Graphite Muted",
+        "canonical": "oklch(50.2% 0.052 243)",
+        "tonalRamp": [
+          "oklch(16% 0.028 243)",
+          "oklch(28% 0.042 243)",
+          "oklch(40% 0.050 243)",
+          "oklch(52% 0.052 243)",
+          "oklch(65% 0.042 243)",
+          "oklch(77% 0.028 243)",
+          "oklch(88% 0.015 243)",
+          "oklch(96% 0.006 243)"
+        ]
+      },
+      "rail-deep-border": {
+        "role": "neutral",
+        "displayName": "Rail Deep Border",
+        "canonical": "oklch(21.4% 0.046 247)",
+        "tonalRamp": [
+          "oklch(15% 0.034 247)",
+          "oklch(23% 0.048 247)",
+          "oklch(34% 0.056 247)",
+          "oklch(46% 0.052 247)",
+          "oklch(60% 0.042 247)",
+          "oklch(74% 0.028 247)",
+          "oklch(86% 0.014 247)",
+          "oklch(95% 0.006 247)"
+        ]
+      },
+      "rail-mist": {
+        "role": "neutral",
+        "displayName": "Rail Mist",
+        "canonical": "oklch(77.2% 0.044 241)",
+        "tonalRamp": [
+          "oklch(17% 0.022 241)",
+          "oklch(29% 0.034 241)",
+          "oklch(42% 0.044 241)",
+          "oklch(56% 0.048 241)",
+          "oklch(69% 0.046 241)",
+          "oklch(80% 0.038 241)",
+          "oklch(90% 0.022 241)",
+          "oklch(96% 0.008 241)"
+        ]
+      },
+      "hairline-rule": {
+        "role": "neutral",
+        "displayName": "Hairline Rule",
+        "canonical": "oklch(87.8% 0.018 242)",
+        "tonalRamp": [
+          "oklch(16% 0.012 242)",
+          "oklch(28% 0.018 242)",
+          "oklch(42% 0.022 242)",
+          "oklch(56% 0.022 242)",
+          "oklch(70% 0.020 242)",
+          "oklch(82% 0.018 242)",
+          "oklch(90% 0.014 242)",
+          "oklch(96% 0.006 242)"
+        ]
+      },
+      "structural-rule": {
+        "role": "neutral",
+        "displayName": "Structural Rule",
+        "canonical": "oklch(80.6% 0.027 242)",
+        "tonalRamp": [
+          "oklch(16% 0.016 242)",
+          "oklch(28% 0.024 242)",
+          "oklch(42% 0.030 242)",
+          "oklch(56% 0.032 242)",
+          "oklch(70% 0.029 242)",
+          "oklch(81% 0.026 242)",
+          "oklch(90% 0.016 242)",
+          "oklch(96% 0.007 242)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display Heading",
+        "purpose": "Slide H1 titles balanced across the top of the theory column and full-plate views."
+      },
+      "headline": {
+        "displayName": "Plate Headline",
+        "purpose": "Lab Plate figure titles, KDD stage titles, and synthesis grid headings."
+      },
+      "title": {
+        "displayName": "Slide Lead",
+        "purpose": "Plain-language conceptual lead paragraphs capped at 58ch measure."
+      },
+      "body": {
+        "displayName": "Body Prose",
+        "purpose": "Bullet points, takeaway copy, formula readouts, and glossary definitions."
+      },
+      "label": {
+        "displayName": "Instrument Label",
+        "purpose": "KDD rail buttons, table headers, status tags, plate controls, captions, and footer buttons."
+      },
+      "metric": {
+        "displayName": "Telemetry Metric",
+        "purpose": "KPI strip numeric values and interactive equation rows using tabular numerals."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Slide plateReveal clip-path wipe (340ms, inset(0 0 0 3%) to 0 with opacity 0.35 to 1, disabled under prefers-reduced-motion)."
+      },
+      {
+        "name": "control-transition",
+        "value": "0.16s ease",
+        "purpose": "Crisp background, ink, and border state transitions on plate controls, formula terms, and glossary chips."
+      },
+      {
+        "name": "rail-transition",
+        "value": "0.18s ease",
+        "purpose": "Stage hover and active fill swap along the top KDD sequence rail."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet-stack",
+        "value": "1080px"
+      },
+      {
+        "name": "mobile-compact",
+        "value": "680px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "KDD Sequence Rail",
+      "kind": "nav",
+      "refersTo": "rail-stage",
+      "description": "Fixed 56px Prussian-ink top orientation rail dividing the deck into clickable KDD stages with Signal Vermilion active indicator and tabular slide counter.",
+      "html": "<header class=\"ds-kdd-rail\"><a href=\"#slide-1\" class=\"ds-rail-brand\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/><line x1=\"12\" y1=\"3\" x2=\"12\" y2=\"6\"/><line x1=\"12\" y1=\"18\" x2=\"12\" y2=\"21\"/><line x1=\"3\" y1=\"12\" x2=\"6\" y2=\"12\"/><line x1=\"18\" y1=\"12\" x2=\"21\" y2=\"12\"/></svg><span>NASA IMS · BIOPARK</span></a><button type=\"button\" class=\"ds-rail-stage ds-visited\">ABERTURA</button><button type=\"button\" class=\"ds-rail-stage ds-active\">1. SELEÇÃO</button><button type=\"button\" class=\"ds-rail-stage\">2. PRÉ-PROC.</button><div class=\"ds-rail-counter\">03 / 18</div></header>",
+      "css": ".ds-kdd-rail { display: grid; grid-template-columns: 200px repeat(3, 1fr) 92px; height: 56px; background: var(--rail-bg, #0F2942); color: var(--rail-text, #F3F5F7); border-bottom: 2px solid var(--rail-border, #091B2D); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12px; } .ds-rail-brand { display: flex; align-items: center; gap: 10px; padding: 0 16px; border-right: 1px solid rgba(255,255,255,0.14); font-weight: 700; letter-spacing: 0.04em; color: var(--rail-text, #F3F5F7); text-decoration: none; } .ds-rail-stage { background: transparent; border: none; border-right: 1px solid rgba(255,255,255,0.1); color: var(--rail-muted, #9FB7CE); font-family: inherit; font-size: 12px; font-weight: 500; letter-spacing: 0.03em; cursor: pointer; padding: 0 8px; transition: background 0.18s ease, color 0.18s ease; } .ds-rail-stage:hover { background: rgba(255,255,255,0.08); color: #FFFFFF; } .ds-rail-stage:focus-visible { outline: 2px solid var(--vermilion, #B52F20); outline-offset: -2px; } .ds-rail-stage.ds-visited { color: #D7E5F2; } .ds-rail-stage.ds-active { background: var(--vermilion, #B52F20); color: #FFFFFF; font-weight: 700; } .ds-rail-counter { display: flex; align-items: center; justify-content: flex-end; padding: 0 16px; font-weight: 700; font-size: 13px; color: #FFFFFF; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Plate Mode Toggle Button",
+      "kind": "button",
+      "refersTo": "control-button",
+      "description": "Square monospace mode switch mounted inside Lab Plate headers for Time/FFT, Quiz/Z-Score, and Snapshot switching.",
+      "html": "<div class=\"ds-plate-controls\"><button type=\"button\" class=\"ds-ctrl-btn ds-active\">1. Domínio do Tempo</button><button type=\"button\" class=\"ds-ctrl-btn ds-btn-teal\">2. Aplicar FFT (Hz)</button><button type=\"button\" class=\"ds-ctrl-btn ds-btn-alert\">Falha (950)</button></div>",
+      "css": ".ds-plate-controls { display: flex; gap: 6px; flex-wrap: wrap; } .ds-ctrl-btn { background: var(--ground, #F3F5F7); border: 1px solid var(--rule-strong, #B4C3D2); border-radius: 0; color: var(--ink, #0F2942); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12px; font-weight: 700; padding: 6px 12px; cursor: pointer; transition: all 0.16s ease; } .ds-ctrl-btn:hover { border-color: var(--ink, #0F2942); } .ds-ctrl-btn:focus-visible { outline: 2px solid var(--vermilion, #B52F20); outline-offset: 2px; } .ds-ctrl-btn.ds-active { background: var(--ink, #0F2942); color: #FFFFFF; border-color: var(--ink, #0F2942); } .ds-ctrl-btn.ds-btn-teal:hover, .ds-ctrl-btn.ds-btn-teal:active { background: var(--teal, #0B6E64); border-color: var(--teal, #0B6E64); color: #FFFFFF; } .ds-ctrl-btn.ds-btn-alert:hover, .ds-ctrl-btn.ds-btn-alert:active { background: var(--vermilion, #B52F20); border-color: var(--vermilion, #B52F20); color: #FFFFFF; }"
+    },
+    {
+      "name": "Footer Navigation Button",
+      "kind": "button",
+      "refersTo": "nav-button",
+      "description": "White hairline-framed deck navigation control with inline 14px SVG icon and inverted Prussian-ink hover state.",
+      "html": "<div class=\"ds-footer-nav\"><button type=\"button\" class=\"ds-nav-btn\" disabled><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><polyline points=\"15 18 9 12 15 6\"/></svg>Anterior</button><button type=\"button\" class=\"ds-nav-btn\">Próximo<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><polyline points=\"9 18 15 12 9 6\"/></svg></button></div>",
+      "css": ".ds-footer-nav { display: flex; gap: 8px; } .ds-nav-btn { background: var(--plate, #FFFFFF); border: 1px solid var(--rule-strong, #B4C3D2); border-radius: 0; color: var(--ink, #0F2942); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12px; font-weight: 700; padding: 5px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease; } .ds-nav-btn:hover:not(:disabled) { background: var(--ink, #0F2942); color: #FFFFFF; border-color: var(--ink, #0F2942); } .ds-nav-btn:focus-visible { outline: 2px solid var(--vermilion, #B52F20); outline-offset: 2px; } .ds-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }"
+    },
+    {
+      "name": "Semantic Status Tags",
+      "kind": "chip",
+      "refersTo": "tag-teal",
+      "description": "Flat 0px monospace status badges pairing wash surfaces with darkened laboratory signal inks for baselines, alarms, Healing, and neural metadata.",
+      "html": "<div class=\"ds-tag-row\"><span class=\"ds-tag ds-tag-teal\">74,83h RUL</span><span class=\"ds-tag ds-tag-vermilion\">1º ALARME: IDX 532</span><span class=\"ds-tag ds-tag-amber\">MOTOR OFF</span><span class=\"ds-tag ds-tag-indigo\">COMPRESSÃO 11 → 4</span></div>",
+      "css": ".ds-tag-row { display: flex; flex-wrap: wrap; gap: 8px; } .ds-tag { display: inline-block; padding: 3px 9px; border-radius: 0; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12px; font-weight: 700; letter-spacing: 0.02em; } .ds-tag-teal { background: var(--teal-soft, #E3F4F1); color: var(--teal, #0B6E64); } .ds-tag-vermilion { background: var(--vermilion-soft, #FCECE9); color: var(--vermilion, #B52F20); } .ds-tag-amber { background: var(--amber-soft, #FDF3E3); color: var(--amber, #995405); } .ds-tag-indigo { background: var(--indigo-soft, #ECEFFA); color: var(--indigo, #33429E); }"
+    },
+    {
+      "name": "Lab Plate Container",
+      "kind": "card",
+      "refersTo": "lab-plate",
+      "description": "Flat pure-white specimen frame bounded by a 1px structural rule with hairline-separated condensed header and monospace telemetry caption.",
+      "html": "<div class=\"ds-lab-plate\"><div class=\"ds-plate-header\"><h2 class=\"ds-plate-title\">Erro de Reconstrução (MSE · Escala Log)</h2><span class=\"ds-plate-tag\">ROC-AUC: 0,9989</span></div><div class=\"ds-plate-body\">Área de gráfico interativo único (ECharts)</div><div class=\"ds-plate-caption\"><span>LIMIAR P99 = 0,6977 · FAIXA ÂMBAR: HEALING</span><span>RECALL: 450 / 451</span></div></div>",
+      "css": ".ds-lab-plate { background: var(--plate, #FFFFFF); border: 1px solid var(--rule-strong, #B4C3D2); border-radius: 0; padding: 24px 28px; display: flex; flex-direction: column; gap: 16px; color: var(--ink, #0F2942); } .ds-plate-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--rule, #CFD9E3); padding-bottom: 12px; flex-wrap: nowrap; } .ds-plate-title { font-family: var(--font-display, 'Barlow Condensed', sans-serif); font-size: 1.42rem; font-weight: 700; line-height: 1.1; margin: 0; color: var(--ink, #0F2942); } .ds-plate-tag { flex-shrink: 0; background: var(--teal-soft, #E3F4F1); color: var(--teal, #0B6E64); padding: 3px 9px; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12px; font-weight: 700; } .ds-plate-body { min-height: 120px; display: flex; align-items: center; justify-content: center; background: var(--ground, #F3F5F7); border: 1px solid var(--rule, #CFD9E3); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12px; color: var(--ink-muted, #486581); } .ds-plate-caption { border-top: 1px solid var(--rule, #CFD9E3); padding-top: 10px; display: flex; justify-content: space-between; gap: 12px; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12px; color: var(--ink-muted, #486581); }"
+    },
+    {
+      "name": "Interactive Formula Inspector",
+      "kind": "custom",
+      "refersTo": "formula-term",
+      "description": "Signature clickable equation panel translating every mathematical symbol into plain Portuguese with real NASA IMS numbers.",
+      "html": "<div class=\"ds-formula\"><div class=\"ds-formula-hint\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" y1=\"16\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"8\" x2=\"12.01\" y2=\"8\"/></svg>CLIQUE NOS TERMOS DO Z-SCORE (EXEMPLO REAL IDX 532)</div><div class=\"ds-formula-eq\"><span>z</span><span class=\"ds-f-op\">=</span><span>(</span><button type=\"button\" class=\"ds-f-term ds-t-vermilion ds-active\">x</button><span class=\"ds-f-op\">−</span><button type=\"button\" class=\"ds-f-term ds-t-teal\">μ_treino</button><span>)</span><span class=\"ds-f-op\">/</span><button type=\"button\" class=\"ds-f-term ds-t-indigo\">σ_treino</button><span class=\"ds-f-op\">= +4,70 σ</span></div><div class=\"ds-formula-readout\"><strong>x:</strong> Valor medido agora no arquivo 532: b1_rms = 0,0823 g.</div></div>",
+      "css": ".ds-formula { background: var(--plate, #FFFFFF); border: 1px solid var(--rule-strong, #B4C3D2); border-radius: 0; padding: 14px 16px; font-family: var(--font-body, 'Atkinson Hyperlegible', sans-serif); } .ds-formula-hint { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12px; color: var(--ink-muted, #486581); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; } .ds-formula-eq { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 1.05rem; font-weight: 700; color: var(--ink, #0F2942); } .ds-f-op { color: var(--ink-muted, #486581); padding: 0 2px; } .ds-f-term { background: var(--ground-recess, #E8EEF4); border: 1px solid var(--rule-strong, #B4C3D2); border-radius: 0; color: var(--ink, #0F2942); font-family: inherit; font-size: 0.98rem; font-weight: 700; padding: 5px 10px; cursor: pointer; transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease; } .ds-f-term:hover, .ds-f-term.ds-active { background: var(--ink, #0F2942); color: #FFFFFF; border-color: var(--ink, #0F2942); } .ds-f-term:focus-visible { outline: 2px solid var(--vermilion, #B52F20); outline-offset: 2px; } .ds-f-term.ds-t-vermilion.ds-active { background: var(--vermilion, #B52F20); border-color: var(--vermilion, #B52F20); } .ds-f-term.ds-t-teal:hover { background: var(--teal, #0B6E64); border-color: var(--teal, #0B6E64); } .ds-f-term.ds-t-indigo:hover { background: var(--indigo, #33429E); border-color: var(--indigo, #33429E); } .ds-formula-readout { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule, #CFD9E3); font-size: 0.92rem; line-height: 1.5; color: var(--ink-secondary, #27425D); } .ds-formula-readout strong { color: var(--ink, #0F2942); }"
+    },
+    {
+      "name": "Zero-Jargon Glossary Bar",
+      "kind": "custom",
+      "refersTo": "glossary-chip",
+      "description": "Bottom-pinned glossary strip pairing clickable term chips with a hairline-bordered plain-language definition readout.",
+      "html": "<div class=\"ds-glossary-bar\"><div class=\"ds-glossary-chips\"><button type=\"button\" class=\"ds-g-chip ds-active\"><strong>RUL</strong> 74,83h de aviso</button><button type=\"button\" class=\"ds-g-chip\"><strong>Healing</strong> Alisamento (750–880)</button></div><div class=\"ds-glossary-def\"><strong>RUL:</strong> Remaining Useful Life (Vida Útil Restante) — horas disponíveis entre o 1º alarme sustentado e o colapso.</div></div>",
+      "css": ".ds-glossary-bar { border-top: 1px solid var(--rule-strong, #B4C3D2); padding-top: 14px; font-family: var(--font-body, 'Atkinson Hyperlegible', sans-serif); } .ds-glossary-chips { display: flex; flex-wrap: wrap; gap: 8px; } .ds-g-chip { background: var(--plate, #FFFFFF); border: 1px solid var(--rule-strong, #B4C3D2); border-radius: 0; color: var(--ink, #0F2942); padding: 6px 11px; font-size: 13px; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: border-color 0.15s ease, background 0.15s ease; } .ds-g-chip strong { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12px; color: var(--teal, #0B6E64); } .ds-g-chip:hover { border-color: var(--ink, #0F2942); background: var(--ground-recess, #E8EEF4); } .ds-g-chip:focus-visible { outline: 2px solid var(--vermilion, #B52F20); outline-offset: 2px; } .ds-g-chip.ds-active { border-color: var(--ink, #0F2942); background: var(--ink, #0F2942); color: #FFFFFF; } .ds-g-chip.ds-active strong { color: #E3F4F1; } .ds-glossary-def { margin-top: 9px; font-size: 0.88rem; line-height: 1.48; color: var(--ink-secondary, #27425D); background: var(--plate, #FFFFFF); border: 1px solid var(--rule, #CFD9E3); padding: 9px 12px; } .ds-glossary-def strong { font-family: var(--font-mono, 'JetBrains Mono', monospace); color: var(--ink, #0F2942); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Prancha de Engenharia & Laboratório",
+    "overview": "This visual system treats every screen as a daylight engineering specification plate engineered for bright university classroom projection and calm post-lecture reading. Drawing from technical drafting tables, laboratory instrument readouts, and architectural specimen sheets, it pairs crisp Prussian-ink typography on cool drafting vellum with framed white laboratory plates that isolate a single real-data chart or physical photograph per view.\n\nThe system deliberately rejects dark-mode neon AI dashboards, ambient glow effects, and rounded PowerPoint card templates. High daylight luminance, zero border-radius geometry, and disciplined 1px structural hairline rules keep the visual hierarchy immediately legible from the back row of a lecture hall while maintaining quiet academic authority. Motion is restrained and mechanical: slide transitions reveal via a crisp horizontal clip-path wipe (inset(0 0 0 3%) to inset(0 0 0 0), opacity 0.35 to 1) over 340ms using an exponential ease-out curve (cubic-bezier(0.16, 1, 0.3, 1)), and respect prefers-reduced-motion.",
+    "keyCharacteristics": [
+      "Daylight-first projection contrast built on cool drafting vellum and pure white bordered specimen plates.",
+      "Strictly rectilinear geometry (0px corner radius everywhere) partitioned by 1px hairline rules and zero drop shadows.",
+      "Fixed Prussian-ink top sequence rail anchoring orientation across the five KDD stages at all times.",
+      "Semantic instrument color coding where vermilion signals anomalies, teal signals healthy baselines, amber signals mechanical Healing or shutdown warnings, and indigo signals mathematical/neural constructs.",
+      "Three-family typographic discipline separating condensed display headers, hyperlegible body prose, and tabular monospace telemetry."
+    ],
+    "rules": [
+      {
+        "name": "The Semantic Signal Rule",
+        "body": "Accent colors never decorate; Signal Vermilion denotes faults, alarms, or active orientation, Calibrated Teal denotes healthy baselines, Healing Amber denotes physical transition/shutdown warnings, and Latent Indigo denotes neural/validation mechanics.",
+        "section": "colors"
+      },
+      {
+        "name": "The Projection Luminance Rule",
+        "body": "Every daylight text-on-surface and ink-on-wash pairing stays dark and high-contrast enough to survive washed-out classroom projectors without relying on dark-mode backgrounds.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Telemetry Rule",
+        "body": "All numerical readouts, timestamps, indices, units (g, Hz, σ, h), and inline code/variable symbols render in JetBrains Mono with tabular-nums enabled globally so digits never jitter during interactive switching.",
+        "section": "typography"
+      },
+      {
+        "name": "The Zero-Jargon Readability Rule",
+        "body": "Prose stays in Atkinson Hyperlegible at generous line-height (1.5–1.56) and capped measure (58ch) so explanatory copy remains scannable during live oral delivery.",
+        "section": "typography"
+      },
+      {
+        "name": "The Bilateral Stage Rule",
+        "body": "Keep conceptual explanation strictly on the Drafting Vellum left column and quantitative proof strictly inside one framed Lab Plate on the Recessed Blueprint right column—never mix charts into the prose column or stack competing charts side by side.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat-Plate Rule",
+        "body": "Never apply box shadows, blurs, or glassmorphism to plates, tables, or controls; establish separation exclusively through surface luminance steps (#E8EEF4 → #F3F5F7 → #FFFFFF) and 1px hairline borders.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do preserve 0px corners and 1px hairline structural rules (#CFD9E3 internal, #B4C3D2 perimeter) across every plate, button, chip, and table.",
+      "Do isolate one focused real-data chart or physical photograph per right-hand Lab Plate (#FFFFFF) against the Recessed Blueprint (#E8EEF4) tray.",
+      "Do reserve Signal Vermilion (#B52F20), Calibrated Teal (#0B6E64), Healing Amber (#995405), and Latent Indigo (#33429E) strictly for their assigned physical and analytical meanings.",
+      "Do keep every numerical measurement, unit, index, and counter in JetBrains Mono with tabular-nums, and keep explanatory prose in Atkinson Hyperlegible capped around 58ch.",
+      "Do keep focus states unmistakable on bright projectors using the 2px solid #B52F20 outline with 2px offset."
+    ],
+    "donts": [
+      "Don't introduce drop shadows, ambient glows, gradients, or rounded pill radii (border-radius > 0) onto plates, controls, or badges.",
+      "Don't switch the slide stage to a dark-mode dashboard canvas; dark Prussian Ink (#0F2942) belongs exclusively to the top sequence rail, snippet title bars, active inverted controls, and the overview modal scrim.",
+      "Don't place multiple competing charts on the same slide or embed charts inside the left theory column.",
+      "Don't display raw source code blocks or unexplained technical acronyms without pairing them with the Zero-Jargon Glossary Bar or Interactive Formula Inspector.",
+      "Don't introduce decorative uppercase eyebrows/kickers above slide headings; the top KDD sequence rail already carries stage orientation."
+    ]
+  }
+}
